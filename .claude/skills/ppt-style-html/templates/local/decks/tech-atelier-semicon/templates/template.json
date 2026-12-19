@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "id": "tech-atelier-semicon",
+  "kind": "deck",
+  "title": "Tech Atelier 교재 템플릿",
+  "description": "반도체 8대 공정 v2에서 추출한 재사용 덱 템플릿",
+  "created_at": "2026-11-27T16:21:34.316Z",
+  "canvas": {
+    "w": 1280,
+    "h": 720
+  },
+  "tokens": {
+    "--bg": "#ffffff",
+    "--surface": "#f4f7fb",
+    "--surface-2": "#eaf0f8",
+    "--primary": "#14335c",
+    "--primary-soft": "#e6edf7",
+    "--accent": "#e8710a",
+    "--accent-text": "#c2410c",
+    "--accent-soft": "#fff3e6",
+    "--accent-2": "#0f766e",
+    "--accent-2-soft": "#e6f4f2",
+    "--text": "#1f2937",
+    "--muted": "#526071",
+    "--divider": "#cbd5e1"
+  },
+  "profile_comment": "purpose: teach\naudience: 반도체 제조를 처음 배우는 입문자(신입사원, 취업 준비생, 비전공 실무자). 중요성은 알지만 공정의 순서와 원리는 모름\nintent: 먼저 8대 공정의 전체 흐름을 잡아 주고, 공정별 역할과 원리를 가르친 뒤, 최신 기술이 어느 공정의 한계를 넓히는지 연결\noutcome: 8대 공정을 순서대로 말하고, 각 공정이 왜 필요한지 설명하며, 대표 최신 기술이 속한 공정을 구분\ncore_message: 막을 만들고, 그리고, 깎는 반복 끝에 검사와 패키징으로 칩이 된다. 지금의 경쟁은 노광, 트랜지스터 구조, 적층 패키징에서 벌어진다\ndelivery: 발표자가 설명하는 30분 안팎의 교육, 이후 혼자 다시 읽는 복습 (HTML 웹 프레젠테이션 + 네이티브 PPTX 변환 겸용)\nafterlife: 배포용 학습 참고자료, 라이브 에디터로 수정해 재사용\nprimary: 1 Standard (HTML + Tailwind + Lucide + Decomposable Inline SVG, Dual-Mode)\nblend: none\nrule: 4 (default); instructional technical deck with custom inline SVG schematics and spatial-first interactive widgets\nreading: balanced\ndirection: instructional + tech-atelier / memphis-clean (cool slate surfaces, deep navy headlines, orange reserved for active process & key KPI, decomposable SVG schematics, styled offset image frames, zero-overlap PPTX-safe layouts, Pro Presenter + clickable stepper/compare/quiz/popover under ?present)\nsource: projects/semiconductor_process_20261127/sources (facts F001-F064); AI-generated isometric illustrations disclosed on each slide"
+}

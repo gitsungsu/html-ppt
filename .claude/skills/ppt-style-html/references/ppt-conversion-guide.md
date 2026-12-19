@@ -3,7 +3,7 @@
 Source: `ppt-style-html.md` at the project root, copied unchanged below. The block that follows says how the skill applies it. Where the two differ, the skill's starters follow the block.
 
 - **Canvas**: each slide is 1280×720 px, the same 16:9 ratio as the 1920×1080 example (section 1 allows a logical size with the same ratio). The starters use the html-ppt slide format (`section.slide`).
-- **Animation**: off by default. The starters have no motion library; the optional presenter (`?present`) only switches slides.
+- **Animation**: off by default. The starters have no motion library; the optional presenter (`?present`) switches slides, follows `#N` deep links and shows notes on `N`. Print CSS gives one slide per PDF page. None of this changes the stacked page the converter reads.
 - **Charts**: ECharts (style 2) uses the SVG renderer, so its figures are vector shapes and text in the page and in PowerPoint. Style 1 draws its bars from elements.
 - **Diagrams**: Mermaid (style 3) draws SVG labels at 24px; in PowerPoint the diagram is one vector image.
 - **Presets**: Standard = style 1; Executive = style 1 with KPI cards and inline SVG figures; Data Story = style 2; Developer = style 3; Document = style 4 (Marp; not converted by html-ppt).

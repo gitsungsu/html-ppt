@@ -7,141 +7,1045 @@
 <!-- style-profile
 purpose: report
 audience: team
-primary: 1 Standard (HTML + Tailwind + Lucide, html-ppt slide format)
+primary: 1 Standard (HTML + Tailwind + Lucide + Inline SVG, dual-mode html-ppt format)
 blend: none
 rule: 4 (default)
+reading: balanced
+direction: pyramid + swiss-minimal (tokens in :root; asymmetric weight, hairline structure, decomposable inline SVG, Pro Presenter + spatial-first interactive widgets)
+plan (NN | rhythm | title | audience move | relationship → form):
+  01 | anchor | 2026 상반기 제품 로드맵 | knows the topic and period | none → editorial split cover
+  02 | dense  | 신규 사용자 전환율 18% 개선 | believes the onboarding work paid off | three peer results → KPI strip with interactive compare
+  03 | dense  | 분기별 활성 사용자 | sees the growth | values over time → decomposable inline SVG bar chart
+  04 | dense  | 진행 단계 | knows the order of work | order → clickable stepper with animated SVG arrows
+  05 | anchor | 다음 분기 목표 | knows the next actions | parallel items → progressive checklist
 -->
 <style>
-  @font-face { font-family: "Pretendard"; font-weight: 400; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2") format("woff2"); }
-  @font-face { font-family: "Pretendard"; font-weight: 600; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-SemiBold.woff2") format("woff2"); }
-  @font-face { font-family: "Pretendard"; font-weight: 700; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Bold.woff2") format("woff2"); }
-  body { margin: 0; padding: 24px 0; background: #e5e7eb; font-family: "Pretendard", "Malgun Gothic", sans-serif; }
-  /* Each slide is exactly 1280x720 px (16:9). The PPT converter reads every section.slide, so all slides stay in the page. */
-  section.slide { position: relative; box-sizing: border-box; width: 1280px; height: 720px; margin: 0 auto 24px; padding: 64px 96px; overflow: hidden; background: #ffffff; color: #111111; }
+  /* Design tokens & canvas size: hex / rgb / rgba only so html-ppt converts every color natively. */
+  :root {
+    --slide-w: 1280px; --slide-h: 720px;
+    --bg: #ffffff; --surface: #f1f5f9; --primary: #0f3d6e; --primary-soft: #e0f2fe;
+    --accent: #e8710a; --accent-2: #0f766e; --text: #111827; --muted: #526071; --divider: #cbd5e1;
+  }
+  body { margin: 0; padding: 24px 0; background: #e5e7eb; font-family: "Pretendard", "Malgun Gothic", sans-serif; font-variant-numeric: tabular-nums; }
+  section.slide { position: relative; box-sizing: border-box; width: var(--slide-w); height: var(--slide-h); margin: 0 auto 24px; padding: 56px 80px; overflow: hidden; background: var(--bg); color: var(--text); word-break: keep-all; }
   section.slide .notes { display: none; }
-  /* Presenter: ?present shows one slide at a time (arrows, Home, End), scaled to fit the window. The default page is stacked.
-     Hidden slides keep their layout (visibility, not display), so charts and diagrams are drawn at full size. */
-  body.present { margin: 0; padding: 0; background: #000; overflow: hidden; }
-  body.present section.slide { position: fixed; left: 50%; top: 50%; margin: 0; visibility: hidden; transform: translate(-50%, -50%) scale(var(--fit, 1)); }
-  body.present section.slide.current { visibility: visible; }
+
+  /* Interactive, Transition & Motion layer active ONLY under ?present (static/PPTX export stays crisp and overlap-free). */
+  body.present { margin: 0; padding: 0; background: #090d16; overflow: hidden; }
+  body.present section.slide { position: fixed; left: 50%; top: 50%; margin: 0; visibility: hidden; opacity: 0; transform: translate(-50%, -48%) scale(var(--fit, 1)); transition: opacity var(--m-page) ease, transform var(--m-page) ease, clip-path var(--m-page) ease; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55); }
+  body.present section.slide[data-transition="slide"] { transform: translate(-44%, -50%) scale(var(--fit, 1)); }
+  body.present section.slide[data-transition="zoom"] { transform: translate(-50%, -50%) scale(calc(var(--fit, 1) * 0.94)); }
+  body.present section.slide[data-transition="wipe"] { clip-path: inset(0 100% 0 0); transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+  body.present section.slide[data-transition="none"] { transition: none; transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+  body.present section.slide.current { visibility: visible; opacity: 1; clip-path: inset(0 0 0 0); transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+  body.present.show-notes section.slide.current .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; max-height: 45%; overflow: auto; padding: 18px 80px; background: rgba(15, 23, 42, 0.92); color: #f8fafc; font-size: 20px; line-height: 1.55; border-top: 2px solid var(--accent); }
+  body.present [data-step] { opacity: 0.14; transform: translateY(10px); transition: opacity var(--m-page) ease, transform var(--m-page) ease; }
+  body.present [data-step][data-anim="zoom-in"] { transform: scale(0.94); }
+  body.present [data-step][data-anim="slide-left"] { transform: translateX(22px); }
+  body.present [data-step][data-anim="slide-right"] { transform: translateX(-22px); }
+  body.present [data-step].step-on { opacity: 1; transform: none; }
+  [data-stepper] [data-step-item] { cursor: pointer; transition: transform 180ms ease, opacity 180ms ease, box-shadow 180ms ease; }
+  [data-stepper].has-focus [data-step-item]:not(.is-focused) { opacity: 0.42; }
+  [data-stepper] [data-step-item].is-focused { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--accent); }
+  [data-compare] [data-side] { cursor: pointer; transition: transform 180ms ease, opacity 180ms ease, box-shadow 180ms ease; }
+  [data-compare].has-focus [data-side]:not(.is-focused) { opacity: 0.38; }
+  [data-compare] [data-side].is-focused { transform: scale(1.015); box-shadow: 0 0 0 3px var(--accent); }
+  [data-quiz-item] .quiz-ans { cursor: pointer; transition: filter 220ms ease, opacity 220ms ease; }
+  [data-quiz-item] .quiz-ans.masked, body.present [data-quiz-item] .quiz-ans:not(.revealed) { filter: blur(7px); opacity: 0.35; user-select: none; }
+  [data-term] { text-decoration: underline dotted var(--accent); text-underline-offset: 4px; cursor: help; }
+  @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+  body.present .svg-flow { stroke-dasharray: 8 6; animation: dashFlow 1.1s linear infinite; }
+
+  /* ppt-widgets:begin — drawer · chart views · simulator · before/after · entry motion. Identical block in all three starters (01-standard, 02-data-story, 03-developer). Static DOM stays complete; controls mount only in real browsers. */
+  /* Motion tokens: every timing lives here; prefers-reduced-motion zeroes them. */
+  :root { --m-page: 260ms; --m-first: 180ms; --m-stagger: 90ms; --m-reveal: 700ms; --m-count: 900ms; --m-draw: 1300ms; --m-pop: 500ms; --m-ken: 14s; --m-ease: cubic-bezier(.2, .7, .2, 1); }
+  @media (prefers-reduced-motion: reduce) { :root { --m-page: 0ms; --m-first: 0ms; --m-stagger: 0ms; --m-reveal: 0ms; --m-count: 0ms; --m-draw: 0ms; --m-pop: 0ms; --m-ken: 0s; } body.present .svg-flow { animation: none; } }
+  body.present [data-step][data-anim="wipe"] { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); transition: clip-path var(--m-reveal) var(--m-ease); }
+  body.present [data-step][data-anim="wipe"].step-on { clip-path: inset(0 0 0 0); }
+  body.present section.slide [data-reveal], body.present section.slide [data-draw] { clip-path: inset(0 100% 0 0); }
+  body.present section.slide.current [data-reveal] { clip-path: inset(0 0 0 0); transition: clip-path var(--m-reveal) var(--m-ease) calc(var(--m-first) + var(--i, 0) * var(--m-stagger)); }
+  body.present section.slide.current [data-draw] { clip-path: inset(0 0 0 0); transition: clip-path var(--m-draw) var(--m-ease) var(--m-first); }
+  body.present section.slide [data-pop] { transform: scale(0); transform-box: fill-box; transform-origin: center; }
+  body.present section.slide.current [data-pop] { transform: none; transition: transform var(--m-pop) var(--m-ease) calc(var(--m-first) + var(--i, 0) * var(--m-stagger)); }
+  body.present section.slide [data-ken] { transform: scale(1); }
+  body.present section.slide.current [data-ken] { transform: scale(1.07); transition: transform var(--m-ken) linear; }
+  [data-drawer] { cursor: pointer; }
+  .w-scrim { position: fixed; inset: 0; z-index: 120; background: rgba(9, 13, 22, 0.45); opacity: 0; visibility: hidden; transition: opacity var(--m-page) ease, visibility var(--m-page); }
+  .w-scrim.on { opacity: 1; visibility: visible; }
+  .w-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 121; width: min(760px, 42vw); overflow: auto; box-sizing: border-box; padding: 44px 36px; background: var(--bg); color: var(--text); border-left: 4px solid var(--accent, var(--primary)); box-shadow: -24px 0 48px rgba(0, 0, 0, 0.28); font: clamp(18px, 1.3vw, 26px)/1.65 Pretendard, "Malgun Gothic", sans-serif; word-break: keep-all; transform: translateX(105%); transition: transform 450ms var(--m-ease); }
+  .w-drawer.on { transform: none; }
+  .w-drawer h3 { margin: 0 0 18px; font-size: 1.45em; font-weight: 700; line-height: 1.3; }
+  .w-drawer .w-close { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); font-size: 20px; cursor: pointer; }
+  [data-views]:not(.views-live) > [data-view] ~ [data-view] { display: none !important; }
+  [data-views].views-live > [data-view]:not(.view-on) { display: none !important; }
+  [data-view-tabs], [data-lever] .w-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  [data-view-tabs] button, [data-lever] .w-opt { border: 1px solid var(--divider); border-radius: 999px; padding: 5px 14px; background: transparent; color: var(--muted); font: 600 16px/1.2 Pretendard, "Malgun Gothic", sans-serif; cursor: pointer; }
+  [data-view-tabs] button.on, [data-lever] .w-opt.on { border-color: var(--primary); background: var(--primary); color: var(--bg); }
+  [data-lever] .w-ctl { margin-top: 8px; }
+  [data-lever] .w-track { position: relative; flex: 1; min-width: 160px; height: 20px; }
+  [data-lever] .w-rail, [data-lever] .w-fill { position: absolute; left: 0; top: 9px; height: 3px; }
+  [data-lever] .w-rail { right: 0; background: var(--divider); }
+  [data-lever] .w-fill { background: var(--accent, var(--primary)); }
+  [data-lever] .w-knob { position: absolute; top: 2px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--accent, var(--primary)); }
+  [data-lever] input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--accent, var(--primary)); }
+  [data-scenario] { cursor: pointer; }
+  [data-ba].ba-live { position: relative; display: block; overflow: hidden; touch-action: none; user-select: none; cursor: ew-resize; }
+  [data-ba].ba-live > [data-ba-side] { position: absolute; inset: 0; margin: 0; }
+  [data-ba].ba-live > [data-ba-side] img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+  [data-ba].ba-live > [data-ba-side="before"] { z-index: 2; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+  [data-ba].ba-live figcaption { position: absolute; top: 16px; padding: 4px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #ffffff; font: 700 15px/1.3 Pretendard, sans-serif; }
+  [data-ba].ba-live > [data-ba-side="before"] figcaption { left: 16px; }
+  [data-ba].ba-live > [data-ba-side="after"] figcaption { right: 16px; }
+  .ba-bar { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); z-index: 3; width: 2px; margin-left: -1px; background: #ffffff; pointer-events: none; }
+  .ba-knob { position: absolute; top: 50%; left: var(--pos, 50%); z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff; color: #111111; font: 700 16px/1 sans-serif; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%); pointer-events: none; }
+  /* ppt-widgets:end */
+
+  @page { size: 1280px 720px; margin: 0; }
+  @media print { body { padding: 0; background: none; } body > :not(section.slide) { display: none !important; } section.slide { margin: 0; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; } section.slide:last-of-type { break-after: auto; } }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js"></script>
-<script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<style data-offline-tw="true">
+/*! tailwindcss v4.1.11 | MIT License | https://tailwindcss.com */
+@layer properties;
+@layer theme, base, components, utilities;
+@layer theme {
+  :root, :host {
+    --font-sans: ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
+    'Noto Color Emoji';
+    --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New',
+    monospace;
+    --spacing: 0.25rem;
+    --text-base: 1rem;
+    --text-base--line-height: calc(1.5 / 1);
+    --text-lg: 1.125rem;
+    --text-lg--line-height: calc(1.75 / 1.125);
+    --text-xl: 1.25rem;
+    --text-xl--line-height: calc(1.75 / 1.25);
+    --text-2xl: 1.5rem;
+    --text-2xl--line-height: calc(2 / 1.5);
+    --text-4xl: 2.25rem;
+    --text-4xl--line-height: calc(2.5 / 2.25);
+    --text-5xl: 3rem;
+    --text-5xl--line-height: 1;
+    --text-6xl: 3.75rem;
+    --text-6xl--line-height: 1;
+    --text-7xl: 4.5rem;
+    --text-7xl--line-height: 1;
+    --font-weight-semibold: 600;
+    --font-weight-bold: 700;
+    --leading-relaxed: 1.625;
+    --radius-2xl: 1rem;
+    --default-font-family: var(--font-sans);
+    --default-mono-font-family: var(--font-mono);
+  }
+}
+@layer base {
+  *, ::after, ::before, ::backdrop, ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html, :host {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji');
+    font-feature-settings: var(--default-font-feature-settings, normal);
+    font-variation-settings: var(--default-font-variation-settings, normal);
+    -webkit-tap-highlight-color: transparent;
+  }
+  hr {
+    height: 0;
+    color: inherit;
+    border-top-width: 1px;
+  }
+  abbr:where([title]) {
+    -webkit-text-decoration: underline dotted;
+    text-decoration: underline dotted;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    -webkit-text-decoration: inherit;
+    text-decoration: inherit;
+  }
+  b, strong {
+    font-weight: bolder;
+  }
+  code, kbd, samp, pre {
+    font-family: var(--default-mono-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace);
+    font-feature-settings: var(--default-mono-font-feature-settings, normal);
+    font-variation-settings: var(--default-mono-font-variation-settings, normal);
+    font-size: 1em;
+  }
+  small {
+    font-size: 80%;
+  }
+  sub, sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+  sub {
+    bottom: -0.25em;
+  }
+  sup {
+    top: -0.5em;
+  }
+  table {
+    text-indent: 0;
+    border-color: inherit;
+    border-collapse: collapse;
+  }
+  :-moz-focusring {
+    outline: auto;
+  }
+  progress {
+    vertical-align: baseline;
+  }
+  summary {
+    display: list-item;
+  }
+  ol, ul, menu {
+    list-style: none;
+  }
+  img, svg, video, canvas, audio, iframe, embed, object {
+    display: block;
+    vertical-align: middle;
+  }
+  img, video {
+    max-width: 100%;
+    height: auto;
+  }
+  button, input, select, optgroup, textarea, ::file-selector-button {
+    font: inherit;
+    font-feature-settings: inherit;
+    font-variation-settings: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  :where(select:is([multiple], [size])) optgroup {
+    font-weight: bolder;
+  }
+  :where(select:is([multiple], [size])) optgroup option {
+    padding-inline-start: 20px;
+  }
+  ::file-selector-button {
+    margin-inline-end: 4px;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  @supports (not (-webkit-appearance: -apple-pay-button))  or (contain-intrinsic-size: 1px) {
+    ::placeholder {
+      color: currentcolor;
+      @supports (color: color-mix(in lab, red, red)) {
+        color: color-mix(in oklab, currentcolor 50%, transparent);
+      }
+    }
+  }
+  textarea {
+    resize: vertical;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  ::-webkit-date-and-time-value {
+    min-height: 1lh;
+    text-align: inherit;
+  }
+  ::-webkit-datetime-edit {
+    display: inline-flex;
+  }
+  ::-webkit-datetime-edit-fields-wrapper {
+    padding: 0;
+  }
+  ::-webkit-datetime-edit, ::-webkit-datetime-edit-year-field, ::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field, ::-webkit-datetime-edit-hour-field, ::-webkit-datetime-edit-minute-field, ::-webkit-datetime-edit-second-field, ::-webkit-datetime-edit-millisecond-field, ::-webkit-datetime-edit-meridiem-field {
+    padding-block: 0;
+  }
+  :-moz-ui-invalid {
+    box-shadow: none;
+  }
+  button, input:where([type='button'], [type='reset'], [type='submit']), ::file-selector-button {
+    appearance: button;
+  }
+  ::-webkit-inner-spin-button, ::-webkit-outer-spin-button {
+    height: auto;
+  }
+  [hidden]:where(:not([hidden='until-found'])) {
+    display: none !important;
+  }
+}
+@layer utilities {
+  .col-span-5 {
+    grid-column: span 5 / span 5;
+  }
+  .col-span-7 {
+    grid-column: span 7 / span 7;
+  }
+  .mt-1 {
+    margin-top: calc(var(--spacing) * 1);
+  }
+  .mt-2 {
+    margin-top: calc(var(--spacing) * 2);
+  }
+  .mt-3 {
+    margin-top: calc(var(--spacing) * 3);
+  }
+  .mt-5 {
+    margin-top: calc(var(--spacing) * 5);
+  }
+  .flex {
+    display: flex;
+  }
+  .grid {
+    display: grid;
+  }
+  .h-9 {
+    height: calc(var(--spacing) * 9);
+  }
+  .h-20 {
+    height: calc(var(--spacing) * 20);
+  }
+  .w-9 {
+    width: calc(var(--spacing) * 9);
+  }
+  .w-20 {
+    width: calc(var(--spacing) * 20);
+  }
+  .grid-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .grid-cols-4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .grid-cols-12 {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .flex-col {
+    flex-direction: column;
+  }
+  .items-center {
+    align-items: center;
+  }
+  .justify-between {
+    justify-content: space-between;
+  }
+  .justify-center {
+    justify-content: center;
+  }
+  .gap-5 {
+    gap: calc(var(--spacing) * 5);
+  }
+  .gap-6 {
+    gap: calc(var(--spacing) * 6);
+  }
+  .gap-7 {
+    gap: calc(var(--spacing) * 7);
+  }
+  .gap-10 {
+    gap: calc(var(--spacing) * 10);
+  }
+  .rounded-2xl {
+    border-radius: var(--radius-2xl);
+  }
+  .rounded-full {
+    border-radius: calc(infinity * 1px);
+  }
+  .border-t {
+    border-top-style: var(--tw-border-style);
+    border-top-width: 1px;
+  }
+  .border-\(--divider\) {
+    border-color: var(--divider);
+  }
+  .bg-\(--primary\) {
+    background-color: var(--primary);
+  }
+  .bg-\(--primary-soft\) {
+    background-color: var(--primary-soft);
+  }
+  .bg-\(--surface\) {
+    background-color: var(--surface);
+  }
+  .p-6 {
+    padding: calc(var(--spacing) * 6);
+  }
+  .p-7 {
+    padding: calc(var(--spacing) * 7);
+  }
+  .p-8 {
+    padding: calc(var(--spacing) * 8);
+  }
+  .px-4 {
+    padding-inline: calc(var(--spacing) * 4);
+  }
+  .px-7 {
+    padding-inline: calc(var(--spacing) * 7);
+  }
+  .py-1 {
+    padding-block: calc(var(--spacing) * 1);
+  }
+  .py-5 {
+    padding-block: calc(var(--spacing) * 5);
+  }
+  .pt-3 {
+    padding-top: calc(var(--spacing) * 3);
+  }
+  .text-center {
+    text-align: center;
+  }
+  .text-2xl {
+    font-size: var(--text-2xl);
+    line-height: var(--tw-leading, var(--text-2xl--line-height));
+  }
+  .text-4xl {
+    font-size: var(--text-4xl);
+    line-height: var(--tw-leading, var(--text-4xl--line-height));
+  }
+  .text-5xl {
+    font-size: var(--text-5xl);
+    line-height: var(--tw-leading, var(--text-5xl--line-height));
+  }
+  .text-6xl {
+    font-size: var(--text-6xl);
+    line-height: var(--tw-leading, var(--text-6xl--line-height));
+  }
+  .text-7xl {
+    font-size: var(--text-7xl);
+    line-height: var(--tw-leading, var(--text-7xl--line-height));
+  }
+  .text-base {
+    font-size: var(--text-base);
+    line-height: var(--tw-leading, var(--text-base--line-height));
+  }
+  .text-lg {
+    font-size: var(--text-lg);
+    line-height: var(--tw-leading, var(--text-lg--line-height));
+  }
+  .text-xl {
+    font-size: var(--text-xl);
+    line-height: var(--tw-leading, var(--text-xl--line-height));
+  }
+  .leading-\[1\.16\] {
+    --tw-leading: 1.16;
+    line-height: 1.16;
+  }
+  .leading-relaxed {
+    --tw-leading: var(--leading-relaxed);
+    line-height: var(--leading-relaxed);
+  }
+  .font-bold {
+    --tw-font-weight: var(--font-weight-bold);
+    font-weight: var(--font-weight-bold);
+  }
+  .font-semibold {
+    --tw-font-weight: var(--font-weight-semibold);
+    font-weight: var(--font-weight-semibold);
+  }
+  .tracking-\[0\.18em\] {
+    --tw-tracking: 0.18em;
+    letter-spacing: 0.18em;
+  }
+  .text-\(--accent-2\) {
+    color: var(--accent-2);
+  }
+  .text-\(--muted\) {
+    color: var(--muted);
+  }
+  .text-\(--primary\) {
+    color: var(--primary);
+  }
+  .text-\(--text\) {
+    color: var(--text);
+  }
+  .text-\[\#ffffff\] {
+    color: #ffffff;
+  }
+}
+@property --tw-border-style {
+  syntax: "*";
+  inherits: false;
+  initial-value: solid;
+}
+@property --tw-leading {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-font-weight {
+  syntax: "*";
+  inherits: false;
+}
+@property --tw-tracking {
+  syntax: "*";
+  inherits: false;
+}
+@layer properties {
+  @supports ((-webkit-hyphens: none) and (not (margin-trim: inline))) or ((-moz-orient: inline) and (not (color:rgb(from red r g b)))) {
+    *, ::before, ::after, ::backdrop {
+      --tw-border-style: solid;
+      --tw-leading: initial;
+      --tw-font-weight: initial;
+      --tw-tracking: initial;
+    }
+  }
+}
+
+</style>
 </head>
 <body>
 
-<section class="slide flex flex-col justify-center gap-6">
-  <p class="text-xl font-semibold tracking-[0.2em] text-[#0369a1]">PRODUCT ROADMAP</p>
-  <h1 class="text-7xl font-bold leading-tight">2026 상반기 제품 로드맵</h1>
-  <p class="text-2xl text-[#555555]">발표 시작본 · 샘플 콘텐츠</p>
-  <aside class="notes">발표 인사와 주제 소개.</aside>
-</section>
-
-<section class="slide flex flex-col gap-10">
-  <h2 class="text-5xl font-bold">신규 사용자 전환율 18% 개선</h2>
-  <div class="grid grid-cols-3 gap-8">
-    <div class="rounded-2xl bg-[#f1f5f9] p-8">
-      <i data-lucide="layers" class="h-10 w-10 text-[#0369a1]"></i>
-      <p class="mt-6 text-2xl font-semibold">온보딩 4단계 → 3단계</p>
-      <p class="mt-3 text-2xl break-keep text-[#555555]">가입 후 이탈이 많던 단계를 합쳤습니다.</p>
+<section data-rhythm="anchor" class="slide flex flex-col justify-between">
+  <div class="flex items-center justify-between">
+    <p class="text-lg font-bold tracking-[0.18em] text-(--accent-2)">PRODUCT ROADMAP · H1 2026</p>
+    <span class="rounded-full bg-(--surface) px-4 py-1 text-base font-semibold text-(--primary)">STANDARD DUAL-MODE</span>
+  </div>
+  <div class="grid grid-cols-12 items-center gap-10">
+    <div class="col-span-7 flex flex-col gap-5">
+      <h1 class="text-6xl font-bold leading-[1.16] text-(--primary)">2026 상반기<br>제품 로드맵 리뷰</h1>
+      <p class="text-2xl leading-relaxed text-(--muted)">온보딩 단순화와 활성화 지표 개선을 중심으로 상반기 성과와 다음 분기 실행 계획을 정리했습니다.</p>
     </div>
-    <div class="rounded-2xl bg-[#f1f5f9] p-8">
-      <i data-lucide="trending-up" class="h-10 w-10 text-[#0369a1]"></i>
-      <p class="mt-6 text-2xl font-semibold">체크리스트 완료율 +24%p</p>
-      <p class="mt-3 text-2xl break-keep text-[#555555]">첫 주 안에 핵심 기능을 써 본 사용자가 늘었습니다.</p>
-    </div>
-    <div class="rounded-2xl bg-[#f1f5f9] p-8">
-      <i data-lucide="zap" class="h-10 w-10 text-[#0369a1]"></i>
-      <p class="mt-6 text-2xl font-semibold">무료 체험 → 유료 <span class="whitespace-nowrap">2.1배</span></p>
-      <p class="mt-3 text-2xl break-keep text-[#555555]">체험 기간 중 안내 메일을 개선했습니다.</p>
+    <div class="col-span-5 rounded-2xl bg-(--surface) p-8" style="border-left: 5px solid var(--accent)">
+      <p class="text-base font-bold text-(--muted)">핵심 성과 요약</p>
+      <p class="mt-2 text-7xl font-bold text-(--primary)">+18%</p>
+      <p class="mt-3 text-xl font-semibold text-(--text)">신규 사용자 유료 전환율 상승</p>
+      <p class="mt-2 text-base text-(--muted)">발표 모드(?present)에서 클릭·그리드·레이저 지원</p>
     </div>
   </div>
-  <aside class="notes">세 가지 지표가 전환율 개선을 뒷받침합니다.</aside>
+  <div class="flex justify-between border-t border-(--divider) pt-3 text-base text-(--muted)">
+    <span>제품 전략팀 · 상반기 리뷰</span>
+    <span>01 / 05</span>
+  </div>
+  <aside class="notes">발표 인사와 상반기 핵심 성과(+18% 전환율 개선)를 한눈에 소개합니다.</aside>
 </section>
 
-<section class="slide flex flex-col gap-8">
+<section data-rhythm="dense" class="slide flex flex-col justify-between">
   <div>
-    <h2 class="text-5xl font-bold">분기별 활성 사용자</h2>
-    <p class="mt-2 text-xl text-[#555555]">단위: 백만 명</p>
+    <p class="text-base font-bold text-(--accent-2)">핵심 지표</p>
+    <h2 class="mt-1 text-4xl font-bold text-(--primary)">신규 사용자 전환율 18% 개선</h2>
   </div>
-  <!-- Bar heights are typed in at 140px per unit: recompute them when a value changes. -->
-  <div class="flex h-96 shrink-0 items-end gap-10 border-b-2 border-[#cbd5e1] px-10">
-    <div class="flex flex-1 flex-col justify-end">
-      <p class="mb-3 text-center text-xl font-semibold">1.2</p>
-      <div class="shrink-0 bg-[#7dd3fc]" style="height: 168px"></div>
+  <div data-stepper="kpi" class="grid grid-cols-3 gap-7">
+    <div data-step-item="0" class="rounded-2xl bg-(--surface) p-7" style="border-top: 4px solid var(--primary)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="layers" class="lucide lucide-layers h-9 w-9 text-(--primary)"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"></path><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"></path></svg>
+      <p class="mt-5 text-4xl font-bold text-(--primary)">4 → 3단계</p>
+      <p class="mt-3 text-2xl font-semibold">온보딩 간소화</p>
+      <p class="mt-2 text-xl text-(--muted)">가입 직후 이탈이 집중되던 입력 단계를 통합했습니다.</p>
     </div>
-    <div class="flex flex-1 flex-col justify-end">
-      <p class="mb-3 text-center text-xl font-semibold">1.5</p>
-      <div class="shrink-0 bg-[#38bdf8]" style="height: 210px"></div>
+    <div data-step-item="1" class="rounded-2xl bg-(--surface) p-7" style="border-top: 4px solid var(--accent)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="trending-up" class="lucide lucide-trending-up h-9 w-9 text-(--accent-2)"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>
+      <p class="mt-5 text-4xl font-bold text-(--primary)">+24%p</p>
+      <p class="mt-3 text-2xl font-semibold"><span data-term="체크리스트 완료율" data-def="가입 후 7일 이내 핵심 기능 3가지를 모두 실행한 사용자 비율입니다.">체크리스트 완료율</span></p>
+      <p class="mt-2 text-xl text-(--muted)">첫 주 안에 핵심 기능을 써 본 사용자가 크게 늘었습니다.</p>
+    </div>
+    <div data-step-item="2" class="rounded-2xl bg-(--surface) p-7" style="border-top: 4px solid var(--accent-2)">
+      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="zap" class="lucide lucide-zap h-9 w-9 text-(--accent-2)"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"></path></svg>
+      <p class="mt-5 text-4xl font-bold text-(--primary)">2.1배</p>
+      <p class="mt-3 text-2xl font-semibold">무료 체험 → 유료</p>
+      <p class="mt-2 text-xl text-(--muted)">체험 기간 중 맞춤 안내 메일 시퀀스를 개선했습니다.</p>
     </div>
   </div>
-  <div class="flex gap-10 px-10 text-xl text-[#555555]">
-    <span class="flex-1 text-center">Q1</span>
-    <span class="flex-1 text-center">Q2</span>
+  <div class="flex justify-between border-t border-(--divider) pt-3 text-base text-(--muted)">
+    <span>카드를 클릭해 항목을 강조할 수 있습니다 (?present)</span>
+    <span>02 / 05</span>
   </div>
-  <aside class="notes">Q2에 1.5백만 명으로 상반기 가장 높았습니다.</aside>
+  <aside class="notes">세 가지 선행 지표가 전환율 18% 개선을 뒷받침합니다.</aside>
 </section>
 
-<section class="slide flex flex-col gap-12">
-  <h2 class="text-5xl font-bold">진행 단계</h2>
-  <div class="flex flex-1 items-center justify-between">
-    <div class="flex flex-col items-center gap-4 text-center">
-      <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#e0f2fe]"><i data-lucide="search" class="h-10 w-10 text-[#0369a1]"></i></div>
-      <p class="text-2xl font-semibold">리서치</p>
+<section data-rhythm="dense" class="slide flex flex-col justify-between">
+  <div>
+    <p class="text-base font-bold text-(--accent-2)">성장 추이</p>
+    <h2 class="mt-1 text-4xl font-bold text-(--primary)">분기별 활성 사용자가 25% 성장했습니다</h2>
+  </div>
+  <div class="grid grid-cols-12 items-center gap-10">
+    <div class="col-span-7">
+      <svg viewBox="0 0 640 360" width="640" height="360" style="width:100%;height:auto;display:block">
+        <line x1="60" y1="300" x2="580" y2="300" stroke="#cbd5e1" stroke-width="2"></line>
+        <line x1="60" y1="180" x2="580" y2="180" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 6"></line>
+        <line x1="60" y1="70" x2="580" y2="70" stroke="#e2e8f0" stroke-width="1.5" stroke-dasharray="6 6"></line>
+        <rect x="130" y="132" width="140" height="168" rx="10" fill="#93c5fd"></rect>
+        <rect x="360" y="70" width="140" height="230" rx="10" fill="#0f3d6e"></rect>
+        <path class="svg-flow" d="M 278 138 L 352 84" fill="none" stroke="#e8710a" stroke-width="4"></path>
+        <text x="200" y="116" text-anchor="middle" font-size="26" font-weight="700" fill="#111827">1.2M</text>
+        <text x="430" y="54" text-anchor="middle" font-size="28" font-weight="700" fill="#0f3d6e">1.5M (+25%)</text>
+        <text x="200" y="336" text-anchor="middle" font-size="22" font-weight="600" fill="#526071">2026 Q1</text>
+        <text x="430" y="336" text-anchor="middle" font-size="22" font-weight="700" fill="#0f3d6e">2026 Q2</text>
+      </svg>
     </div>
-    <i data-lucide="chevron-right" class="h-10 w-10 text-[#555555]"></i>
-    <div class="flex flex-col items-center gap-4 text-center">
-      <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#e0f2fe]"><i data-lucide="pen-tool" class="h-10 w-10 text-[#0369a1]"></i></div>
-      <p class="text-2xl font-semibold">설계</p>
-    </div>
-    <i data-lucide="chevron-right" class="h-10 w-10 text-[#555555]"></i>
-    <div class="flex flex-col items-center gap-4 text-center">
-      <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#e0f2fe]"><i data-lucide="code" class="h-10 w-10 text-[#0369a1]"></i></div>
-      <p class="text-2xl font-semibold">개발</p>
-    </div>
-    <i data-lucide="chevron-right" class="h-10 w-10 text-[#555555]"></i>
-    <div class="flex flex-col items-center gap-4 text-center">
-      <div class="flex h-24 w-24 items-center justify-center rounded-full bg-[#e0f2fe]"><i data-lucide="rocket" class="h-10 w-10 text-[#0369a1]"></i></div>
-      <p class="text-2xl font-semibold">출시</p>
+    <div class="col-span-5 flex flex-col gap-5">
+      <div class="rounded-2xl bg-(--surface) p-6" style="border-left: 4px solid var(--primary)">
+        <p class="text-xl font-bold text-(--primary)">Q2 월간 활성 사용자 150만 돌파</p>
+        <p class="mt-2 text-xl text-(--muted)">온보딩 개편 이후 첫 달 잔존율이 11%p 올라 성장세가 가속되었습니다.</p>
+      </div>
+      <div class="rounded-2xl bg-(--surface) p-6" style="border-left: 4px solid var(--accent-2)">
+        <p class="text-xl font-bold text-(--accent-2)">인라인 SVG 네이티브 벡터 차트</p>
+        <p class="mt-2 text-xl text-(--muted)">PowerPoint로 변환 시 막대와 라벨이 모두 개별 도형·텍스트로 유지됩니다.</p>
+      </div>
     </div>
   </div>
-  <aside class="notes">네 단계 순서로 진행합니다.</aside>
+  <div class="flex justify-between border-t border-(--divider) pt-3 text-base text-(--muted)">
+    <span>단위: 백만 명 (MAU)</span>
+    <span>03 / 05</span>
+  </div>
+  <aside class="notes">Q2에 1.5백만 명으로 상반기 최고치를 기록했습니다.</aside>
 </section>
 
-<section class="slide flex flex-col justify-center gap-10">
-  <h2 class="text-5xl font-bold">다음 분기 목표</h2>
-  <ul class="flex flex-col gap-6 text-3xl">
-    <li class="flex items-center gap-4"><i data-lucide="check" class="h-8 w-8 text-[#0369a1]"></i>온보딩 완료율 70% 달성</li>
-    <li class="flex items-center gap-4"><i data-lucide="check" class="h-8 w-8 text-[#0369a1]"></i>유료 전환 경로 A/B 테스트</li>
-    <li class="flex items-center gap-4"><i data-lucide="check" class="h-8 w-8 text-[#0369a1]"></i>분기 리뷰 자료 자동 생성</li>
-  </ul>
-  <p class="text-2xl text-[#555555]">질문과 의견을 받습니다.</p>
-  <aside class="notes">질문을 받고 마무리합니다.</aside>
+<section data-rhythm="dense" class="slide flex flex-col justify-between">
+  <div>
+    <p class="text-base font-bold text-(--accent-2)">실행 프로세스</p>
+    <h2 class="mt-1 text-4xl font-bold text-(--primary)">4단계 스프린트로 6개월 만에 출시했습니다</h2>
+  </div>
+  <div data-stepper="steps" class="grid grid-cols-4 gap-6">
+    <div data-step-item="0" class="flex flex-col items-center rounded-2xl bg-(--surface) p-7 text-center">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full bg-(--primary-soft)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="search" class="lucide lucide-search h-9 w-9 text-(--primary)"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg></div>
+      <p class="mt-5 text-2xl font-bold text-(--primary)">1. 리서치</p>
+      <p class="mt-2 text-lg text-(--muted)">이탈 구간 인터뷰 및 퍼널 분석</p>
+    </div>
+    <div data-step-item="1" class="flex flex-col items-center rounded-2xl bg-(--surface) p-7 text-center">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full bg-(--primary-soft)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="pen-tool" class="lucide lucide-pen-tool h-9 w-9 text-(--primary)"><path d="M15.707 21.293a1 1 0 0 1-1.414 0l-1.586-1.586a1 1 0 0 1 0-1.414l5.586-5.586a1 1 0 0 1 1.414 0l1.586 1.586a1 1 0 0 1 0 1.414z"></path><path d="m18 13-1.375-6.874a1 1 0 0 0-.746-.776L3.235 2.028a1 1 0 0 0-1.207 1.207L5.35 15.879a1 1 0 0 0 .776.746L13 18"></path><path d="m2.3 2.3 7.286 7.286"></path><circle cx="11" cy="11" r="2"></circle></svg></div>
+      <p class="mt-5 text-2xl font-bold text-(--primary)">2. 설계</p>
+      <p class="mt-2 text-lg text-(--muted)">3단계 온보딩 프로토타입 검증</p>
+    </div>
+    <div data-step-item="2" class="flex flex-col items-center rounded-2xl bg-(--surface) p-7 text-center">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full bg-(--primary-soft)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="code" class="lucide lucide-code h-9 w-9 text-(--primary)"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></div>
+      <p class="mt-5 text-2xl font-bold text-(--primary)">3. 개발</p>
+      <p class="mt-2 text-lg text-(--muted)">자동 체크리스트 및 트리거 구현</p>
+    </div>
+    <div data-step-item="3" class="flex flex-col items-center rounded-2xl bg-(--surface) p-7 text-center" style="border: 2px solid var(--accent)">
+      <div class="flex h-20 w-20 items-center justify-center rounded-full bg-(--primary)"><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" data-lucide="rocket" class="lucide lucide-rocket h-9 w-9 text-[#ffffff]"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"></path><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"></path><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0"></path><path d="M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"></path></svg></div>
+      <p class="mt-5 text-2xl font-bold text-(--primary)">4. 출시</p>
+      <p class="mt-2 text-lg text-(--muted)">전면 배포 및 전환율 모니터링</p>
+    </div>
+  </div>
+  <div class="flex justify-between border-t border-(--divider) pt-3 text-base text-(--muted)">
+    <span>각 단계를 클릭해 포커스할 수 있습니다 (?present)</span>
+    <span>04 / 05</span>
+  </div>
+  <aside class="notes">리서치부터 출시까지 네 단계를 거쳐 검증했습니다.</aside>
 </section>
 
-<script>
-  // Lucide replaces the <i data-lucide> placeholders with inline SVG icons.
-  lucide.createIcons();
-  // Presenter (optional): ?present shows one slide at a time. The converter reads the default stacked page.
-  (function () {
-    if (!new URLSearchParams(location.search).has('present')) return;
-    const slides = [...document.querySelectorAll('section.slide')];
-    let i = 0;
-    const show = (n) => {
-      i = Math.max(0, Math.min(slides.length - 1, n));
-      slides.forEach((s, k) => s.classList.toggle('current', k === i));
+<section data-rhythm="anchor" class="slide flex flex-col justify-between">
+  <div>
+    <p class="text-base font-bold text-(--accent-2)">NEXT QUARTER</p>
+    <h2 class="mt-1 text-5xl font-bold text-(--primary)">다음 분기 3대 실행 목표</h2>
+  </div>
+  <div class="flex flex-col gap-5">
+    <div data-step="1" class="flex items-center gap-5 rounded-2xl bg-(--surface) px-7 py-5" style="border-left: 5px solid var(--primary)">
+      <span class="text-2xl font-bold text-(--primary)">01</span>
+      <p class="text-2xl font-semibold">온보딩 체크리스트 완료율 70% 달성</p>
+    </div>
+    <div data-step="2" class="flex items-center gap-5 rounded-2xl bg-(--surface) px-7 py-5" style="border-left: 5px solid var(--accent)">
+      <span class="text-2xl font-bold text-(--primary)">02</span>
+      <p class="text-2xl font-semibold">유료 전환 페이월 카피 A/B 테스트 실행</p>
+    </div>
+    <div data-step="3" class="flex items-center gap-5 rounded-2xl bg-(--surface) px-7 py-5" style="border-left: 5px solid var(--accent-2)">
+      <span class="text-2xl font-bold text-(--primary)">03</span>
+      <p class="text-2xl font-semibold">분기 리뷰 자료 HTML + PPTX 듀얼 자동화</p>
+    </div>
+  </div>
+  <div class="flex justify-between border-t border-(--divider) pt-3 text-base text-(--muted)">
+    <span>질문과 의견을 받습니다 · G 그리드 · N 노트 · L 레이저</span>
+    <span>05 / 05</span>
+  </div>
+  <aside class="notes">다음 분기 세 가지 핵심 액션 아이템을 공유하고 질의응답으로 마무리합니다.</aside>
+</section>
+
+<script data-ppt-widgets>
+  // ppt-widgets:begin — identical block in all three starters (styles/01-standard, 02-data-story, 03-developer); see references/html-craft-and-interactions.md §Data & Story Widgets.
+  // Presenters call window.pptWidgets.playEntry(slide) when a ?present slide becomes current.
+  window.pptWidgets = (function () {
+    const isAutomation = navigator.webdriver === true;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fmt = (v, d, comma) => (comma ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : v.toFixed(d));
+    const formulaValue = (f, vals) => (f.type === 'product' ? (f.k ?? 1) * (f.use || []).reduce((p, id) => p * vals[id], 1)
+      : f.type === 'linear' ? (f.b ?? 0) + Object.entries(f.c || {}).reduce((s, [id, c]) => s + c * vals[id], 0) : NaN);
+
+    // Drawer: <el data-drawer="id"> opens <template id="id" data-title="…"> in a side panel outside every slide.
+    let scrim = null, drawer = null;
+    const closeDrawer = () => { scrim?.classList.remove('on'); drawer?.classList.remove('on'); };
+    const openDrawer = (tpl) => {
+      if (!drawer) {
+        scrim = document.createElement('div'); scrim.className = 'w-scrim'; scrim.onclick = closeDrawer;
+        drawer = document.createElement('aside'); drawer.className = 'w-drawer';
+        drawer.addEventListener('click', (e) => e.stopPropagation());
+        document.body.append(scrim, drawer);
+      }
+      drawer.replaceChildren();
+      const close = document.createElement('button'); close.className = 'w-close'; close.textContent = '×'; close.setAttribute('aria-label', '닫기'); close.onclick = closeDrawer;
+      drawer.appendChild(close);
+      if (tpl.dataset.title) { const h = document.createElement('h3'); h.textContent = tpl.dataset.title; drawer.appendChild(h); }
+      drawer.appendChild(tpl.content.cloneNode(true));
+      scrim.classList.add('on'); drawer.classList.add('on');
     };
-    document.body.classList.add('present');
-    const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1280, innerHeight / 720));
-    fit();
-    addEventListener('resize', fit);
-    show(0);
-    addEventListener('keydown', (e) => {
-      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) show(i + 1);
-      else if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
-      else if (e.key === 'Home') show(0);
-      else if (e.key === 'End') show(slides.length - 1);
+    document.querySelectorAll('[data-drawer]').forEach((el) => el.addEventListener('click', (e) => {
+      const tpl = document.getElementById(el.dataset.drawer);
+      if (tpl?.content) { e.stopPropagation(); openDrawer(tpl); }
+    }));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+    // Controls mount only in real browsers: html-ppt and the checker (webdriver) see the complete static DOM.
+    if (!isAutomation) {
+      // Chart views: [data-views] holds 2–3 [data-view="label"] children of the same data; tabs go into [data-view-tabs].
+      document.querySelectorAll('[data-views]').forEach((wrap) => {
+        const views = [...wrap.children].filter((c) => c.hasAttribute('data-view'));
+        const tabs = wrap.querySelector('[data-view-tabs]');
+        if (views.length < 2 || !tabs) return;
+        const pick = (k) => {
+          views.forEach((v, j) => v.classList.toggle('view-on', j === k));
+          [...tabs.children].forEach((b, j) => b.classList.toggle('on', j === k));
+        };
+        views.forEach((v, k) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = v.dataset.view || `보기 ${k + 1}`;
+          b.onclick = (e) => { e.stopPropagation(); pick(k); };
+          tabs.appendChild(b);
+        });
+        wrap.classList.add('views-live'); pick(0);
+      });
+
+    }
+
+    // Simulator: [data-lever] range (data-min/max/step-size/value) or options (data-options JSON) → [data-metric] formula JSON.
+    // Controls render in every mode, so static, print and PPTX show the same lever positions as the browser (no layout shift);
+    // only real browsers get live inputs. [data-lever-out="id"] mirrors a lever anywhere in the sim (data-show="value" → its number).
+    document.querySelectorAll('[data-sim]').forEach((sim) => {
+      const live = !isAutomation;
+      const levers = [...sim.querySelectorAll('[data-lever]')];
+      const metrics = [...sim.querySelectorAll('[data-metric]')];
+      const vals = {}, setters = {};
+      // static keeps the authored metric text, so check-starter can compare it with the formula
+      const recompute = () => live && metrics.forEach((m) => {
+        const v = formulaValue(JSON.parse(m.dataset.metric), vals);
+        m.textContent = Number.isFinite(v) ? fmt(v, Number(m.dataset.decimals || 0), true) : '—';
+      });
+      const mirror = (id, label) => sim.querySelectorAll(`[data-lever-out="${id}"]`).forEach((o) => {
+        o.textContent = o.dataset.show === 'value' ? fmt(vals[id], Number(o.dataset.decimals || 0), true) : label;
+      });
+      levers.forEach((lv) => {
+        const id = lv.dataset.lever, out = lv.querySelector('[data-lever-value]');
+        lv.querySelectorAll(':scope > .w-ctl').forEach((n) => n.remove()); // a bundled deck carries the static copy
+        const ctl = document.createElement('div'); ctl.className = 'w-ctl';
+        const opts = lv.dataset.options ? JSON.parse(lv.dataset.options) : null;
+        if (opts) {
+          const btns = opts.map((o) => {
+            const b = document.createElement(live ? 'button' : 'span');
+            if (live) b.type = 'button';
+            b.className = 'w-opt'; b.textContent = o.label; ctl.appendChild(b);
+            return b;
+          });
+          setters[id] = (v) => {
+            const k = Math.max(0, opts.findIndex((o) => o.value === Number(v)));
+            vals[id] = opts[k].value; btns.forEach((b, j) => b.classList.toggle('on', j === k));
+            if (out) out.textContent = opts[k].label;
+            mirror(id, opts[k].label); recompute();
+          };
+          if (live) btns.forEach((b, k) => { b.onclick = (e) => { e.stopPropagation(); setters[id](opts[k].value); }; });
+        } else {
+          const lo = Number(lv.dataset.min), hi = Number(lv.dataset.max), d = Number(lv.dataset.decimals || 0);
+          let paint;
+          if (live) {
+            const r = document.createElement('input'); r.type = 'range';
+            r.min = lo; r.max = hi; r.step = lv.dataset.stepSize || 1; // not data-step: that attribute is the progressive-reveal fragment
+            r.oninput = () => setters[id](r.value);
+            r.addEventListener('click', (e) => e.stopPropagation());
+            ctl.appendChild(r);
+            paint = (v) => { r.value = v; return Number(r.value); };
+          } else {
+            const track = document.createElement('div'); track.className = 'w-track';
+            track.innerHTML = '<span class="w-rail"></span><span class="w-fill"></span><span class="w-knob"></span>';
+            ctl.appendChild(track);
+            paint = (v) => {
+              const p = `${((v - lo) / (hi - lo)) * 100}%`;
+              track.querySelector('.w-fill').style.width = p; track.querySelector('.w-knob').style.left = p;
+              return Number(v);
+            };
+          }
+          setters[id] = (v) => {
+            vals[id] = paint(v);
+            const label = fmt(vals[id], d, true);
+            if (out) out.textContent = label;
+            mirror(id, label); recompute();
+          };
+        }
+        lv.appendChild(ctl);
+        vals[id] = Number(lv.dataset.value);
+      });
+      levers.forEach((lv) => setters[lv.dataset.lever](Number(lv.dataset.value)));
+      if (live) sim.querySelectorAll('[data-scenario]').forEach((sc) => sc.addEventListener('click', (e) => {
+        e.stopPropagation();
+        Object.entries(JSON.parse(sc.dataset.scenario)).forEach(([id, v]) => setters[id]?.(v));
+      }));
     });
+
+    if (!isAutomation) {
+      // Before/after: static = two figures side by side; live = stacked with a drag handle.
+      document.querySelectorAll('[data-ba]').forEach((ba) => {
+        if (!ba.querySelector('[data-ba-side="before"]') || !ba.querySelector('[data-ba-side="after"]')) return;
+        ba.style.height = `${ba.offsetHeight}px`;
+        ba.classList.add('ba-live');
+        const bar = document.createElement('div'); bar.className = 'ba-bar';
+        const knob = document.createElement('div'); knob.className = 'ba-knob'; knob.textContent = '‹ ›';
+        ba.append(bar, knob);
+        const setPos = (x) => { const r = ba.getBoundingClientRect(); ba.style.setProperty('--pos', `${Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100))}%`); };
+        let drag = false;
+        ba.addEventListener('pointerdown', (e) => { e.preventDefault(); drag = true; ba.setPointerCapture(e.pointerId); setPos(e.clientX); });
+        ba.addEventListener('pointermove', (e) => { if (drag) setPos(e.clientX); });
+        ['pointerup', 'pointercancel'].forEach((t) => ba.addEventListener(t, () => { drag = false; }));
+        ba.addEventListener('click', (e) => e.stopPropagation());
+      });
+    }
+
+    // Entry motion for the current ?present slide: stagger index for [data-reveal]/[data-pop], count-up for [data-count].
+    const playEntry = (slide) => {
+      ['[data-reveal]', '[data-pop]'].forEach((sel) => slide.querySelectorAll(sel).forEach((el, k) => el.style.setProperty('--i', k)));
+      const dur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-count'));
+      slide.querySelectorAll('[data-count]').forEach((el) => {
+        const final = (el.dataset.final ??= el.textContent);
+        const m = final.match(/-?[\d,]*\.?\d+/);
+        if (!m || reduced || !(dur > 0)) { el.textContent = final; return; }
+        const target = Number(m[0].replace(/,/g, '')), d = (m[0].split('.')[1] || '').length, comma = m[0].includes(',');
+        const t0 = performance.now();
+        const tick = (t) => {
+          const p = Math.min(1, (t - t0) / dur);
+          if (p >= 1 || !slide.classList.contains('current')) { el.textContent = final; return; }
+          el.textContent = final.slice(0, m.index) + fmt(target * (1 - (1 - p) ** 3), d, comma) + final.slice(m.index + m[0].length);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    };
+    return { playEntry, closeDrawer };
+  })();
+  // ppt-widgets:end
+</script>
+<script>
+  if (window.lucide) lucide.createIcons();
+
+  // Dual-Mode Interactive & Pro Web Presenter Runtime:
+  // Interactive widgets work immediately on click even on plain deck.html; 1-click "발표 모드 (P)" mounts in real browsers
+  // (never during headless Playwright/PPTX export or @media print).
+  (function () {
+    const slides = [...document.querySelectorAll('section.slide')];
+    if (!slides.length) return;
+    const isAutoPresent = new URLSearchParams(location.search).has('present');
+    const isAutomation = navigator.webdriver === true;
+
+    let toast = null;
+    const ensureToast = () => {
+      if (toast) return toast;
+      toast = document.createElement('div');
+      toast.style.cssText = 'position:fixed;right:24px;bottom:68px;max-width:380px;z-index:105;background:#0f172a;color:#f8fafc;border:1px solid #334155;border-left:4px solid var(--accent,#e8710a);border-radius:10px;padding:14px 16px;font:14px/1.55 Pretendard,sans-serif;box-shadow:0 16px 40px rgba(0,0,0,0.45);display:none;';
+      document.body.appendChild(toast);
+      return toast;
+    };
+
+    document.querySelectorAll('[data-stepper]').forEach((wrap) => {
+      const items = [...wrap.querySelectorAll('[data-step-item]')];
+      items.forEach((item) => item.addEventListener('click', () => {
+        const already = item.classList.contains('is-focused');
+        items.forEach((x) => x.classList.remove('is-focused'));
+        wrap.classList.toggle('has-focus', !already);
+        if (!already) item.classList.add('is-focused');
+      }));
+    });
+    document.querySelectorAll('[data-compare]').forEach((wrap) => {
+      const sides = [...wrap.querySelectorAll('[data-side]')];
+      sides.forEach((side) => side.addEventListener('click', () => {
+        const already = side.classList.contains('is-focused');
+        sides.forEach((x) => x.classList.remove('is-focused'));
+        wrap.classList.toggle('has-focus', !already);
+        if (!already) side.classList.add('is-focused');
+      }));
+    });
+    document.querySelectorAll('[data-quiz-item] .quiz-ans').forEach((ans) => {
+      ans.addEventListener('click', () => {
+        if (document.body.classList.contains('present')) ans.classList.toggle('revealed');
+        else ans.classList.toggle('masked');
+      });
+    });
+    document.querySelectorAll('[data-term]').forEach((el) => {
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const t = ensureToast();
+        t.innerHTML = `<strong style="color:#38bdf8;display:block;margin-bottom:4px">${el.dataset.term}</strong>${el.dataset.def || ''}`;
+        t.style.display = 'block';
+      });
+    });
+    document.addEventListener('click', () => { if (toast) toast.style.display = 'none'; });
+
+
+    let presentMounted = false, i = 0, sec = 0, timerOn = true, laserOn = false, captionsOn = true, audioManifest = null;
+    const autoplay = new URLSearchParams(location.search).get('autoplay') === '1';
+    const player = new Audio();
+    let srtCues = [], prog, hud, grid, laser, capBar, launchBtn;
+
+    const parseSrt = (txt) => txt.trim().split(/\r?\n\r?\n/).map((blk) => {
+      const ls = blk.split(/\r?\n/);
+      const m = (ls[1] || '').match(/(\d+):(\d+):(\d+)[,.](\d+)\s*-->\s*(\d+):(\d+):(\d+)[,.](\d+)/);
+      if (!m) return null;
+      const toS = (h, mi, s, ms) => Number(h) * 3600 + Number(mi) * 60 + Number(s) + Number(ms) / 1000;
+      return { start: toS(m[1], m[2], m[3], m[4]), end: toS(m[5], m[6], m[7], m[8]), text: ls.slice(2).join(' ') };
+    }).filter(Boolean);
+    const stepsOf = (slide) => [...slide.querySelectorAll('[data-step]')].sort((a, b) => Number(a.dataset.step) - Number(b.dataset.step));
+
+    const loadSlideAudio = async (idx, startPlay = false) => {
+      player.pause(); srtCues = []; if (capBar) capBar.style.display = 'none';
+      const entry = audioManifest?.slides?.find((s) => s.slide === idx + 1);
+      if (!entry || !entry.audio) return;
+      player.src = entry.audio;
+      if (entry.srt) { try { srtCues = parseSrt(await fetch(entry.srt).then((r) => r.text())); } catch {} }
+      if (startPlay) player.play().catch(() => {});
+    };
+
+    const show = (n, revealAll = false, autoAudio = autoplay) => {
+      i = Math.max(0, Math.min(slides.length - 1, n));
+      if (!document.body.classList.contains('present')) { slides[i].scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+      slides[i].classList.remove('current'); void slides[i].offsetWidth; // restart entry motion from its hidden state
+      slides.forEach((s, k) => {
+        s.classList.toggle('current', k === i);
+        if (k === i) stepsOf(s).forEach((el) => el.classList.toggle('step-on', revealAll));
+      });
+      history.replaceState(null, '', '#' + (i + 1));
+      document.getElementById('p-idx').textContent = `${i + 1} / ${slides.length}`;
+      prog.style.width = `${((i + 1) / slides.length) * 100}%`;
+      if (toast) toast.style.display = 'none';
+      grid.querySelectorAll('.p-gcard').forEach((c, k) => c.classList.toggle('cur', k === i));
+      if (audioManifest) loadSlideAudio(i, autoAudio);
+      window.pptWidgets?.playEntry(slides[i]);
+    };
+
+    const mountPresenter = () => {
+      if (presentMounted) return;
+      presentMounted = true;
+      const st = document.createElement('style');
+      st.textContent = `
+        .p-hud { position:fixed; left:0; right:0; bottom:0; z-index:90; display:none; align-items:center; justify-content:space-between; padding:8px 20px; background:rgba(9,13,22,0.86); backdrop-filter:blur(8px); color:#cbd5e1; font:600 13px/1 Pretendard,sans-serif; opacity:0.35; transition:opacity .2s; }
+        body.present .p-hud { display:flex; }
+        .p-hud:hover { opacity:1; }
+        .p-prog { position:fixed; left:0; bottom:0; height:3px; background:var(--accent, #e8710a); z-index:95; transition:width .2s ease; display:none; }
+        body.present .p-prog { display:block; }
+        .p-hud button { background:rgba(255,255,255,0.08); color:#e2e8f0; border:1px solid rgba(255,255,255,0.16); border-radius:6px; padding:5px 10px; font:inherit; cursor:pointer; }
+        .p-hud button.on { background:var(--accent, #e8710a); color:#0b1020; border-color:transparent; }
+        .p-grid { position:fixed; inset:0; z-index:100; background:rgba(9,13,22,0.95); padding:32px; overflow:auto; display:none; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); gap:18px; align-content:start; }
+        .p-grid.open { display:grid; }
+        .p-gcard { background:#131c31; border:2px solid #283557; border-radius:12px; padding:14px; color:#f1f5f9; cursor:pointer; display:flex; flex-direction:column; gap:6px; }
+        .p-gcard.cur { border-color:var(--accent, #e8710a); }
+        .p-laser { position:fixed; width:16px; height:16px; border-radius:50%; background:#ef4444; box-shadow:0 0 12px 4px rgba(239,68,68,0.75); pointer-events:none; z-index:110; display:none; transform:translate(-50%,-50%); }
+      `;
+      document.head.appendChild(st);
+      prog = document.createElement('div'); prog.className = 'p-prog';
+      hud = document.createElement('div'); hud.className = 'p-hud';
+      hud.innerHTML = `<div style="display:flex;gap:12px;align-items:center"><span id="p-idx">1 / ${slides.length}</span><span id="p-timer">00:00</span></div><div style="display:flex;gap:6px"><button id="p-audio-btn" style="display:none">내레이션 (A)</button><button id="p-cap-btn" style="display:none">자막 (C)</button><button id="p-grid-btn">그리드 (G)</button><button id="p-notes-btn">노트 (N)</button><button id="p-laser-btn">레이저 (L)</button><button id="p-fs-btn">전체화면 (F)</button><button id="p-exit-btn">스크롤 보기 (P)</button></div>`;
+      grid = document.createElement('div'); grid.className = 'p-grid';
+      laser = document.createElement('div'); laser.className = 'p-laser';
+      capBar = document.createElement('div');
+      capBar.style.cssText = 'position:fixed;left:50%;bottom:54px;transform:translateX(-50%);max-width:76vw;padding:8px 18px;border-radius:10px;background:rgba(9,13,22,0.86);color:#ffffff;font:600 18px/1.45 Pretendard,sans-serif;text-align:center;z-index:96;display:none;pointer-events:none;';
+      document.body.append(prog, hud, grid, laser, capBar);
+
+      player.addEventListener('timeupdate', () => {
+        if (!captionsOn || !srtCues.length) { capBar.style.display = 'none'; return; }
+        const t = player.currentTime;
+        const hit = srtCues.find((c) => t >= c.start && t <= c.end);
+        capBar.textContent = hit ? hit.text : '';
+        capBar.style.display = hit ? 'block' : 'none';
+      });
+      player.addEventListener('ended', () => {
+        capBar.style.display = 'none';
+        if (autoplay && i < slides.length - 1) show(i + 1, true, true);
+      });
+      const initAudio = (m) => {
+        if (!m || !m.slides?.length) return;
+        audioManifest = m;
+        document.getElementById('p-audio-btn').style.display = '';
+        document.getElementById('p-cap-btn').style.display = '';
+        loadSlideAudio(i, autoplay);
+      };
+      if (window.__AUDIO_MANIFEST__) initAudio(window.__AUDIO_MANIFEST__);
+      else if (location.protocol !== 'file:') fetch('audio/manifest.json').then((r) => r.ok ? r.json() : null).then(initAudio).catch(() => {});
+
+      const sw = slides[0].offsetWidth || 1280, sh = slides[0].offsetHeight || 720;
+      const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / sw, innerHeight / sh));
+      fit(); addEventListener('resize', fit);
+
+      slides.forEach((s, idx) => {
+        const h = s.querySelector('h1, h2, h3');
+        const card = document.createElement('div');
+        card.className = 'p-gcard';
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12px;color:#94a3b8"><strong style="color:#38bdf8">${String(idx + 1).padStart(2, '0')}</strong><span>${s.dataset.rhythm || 'dense'}</span></div><div style="font-size:14px;font-weight:700;line-height:1.4">${h ? h.textContent.trim() : 'Slide ' + (idx + 1)}</div>`;
+        card.onclick = () => { grid.classList.remove('open'); show(idx); };
+        grid.appendChild(card);
+      });
+
+      document.getElementById('p-audio-btn').onclick = () => { if (!player.src) return; if (player.paused) player.play().catch(() => {}); else player.pause(); };
+      document.getElementById('p-cap-btn').onclick = () => { captionsOn = !captionsOn; if (!captionsOn) capBar.style.display = 'none'; document.getElementById('p-cap-btn').classList.toggle('on', captionsOn); };
+      document.getElementById('p-grid-btn').onclick = () => { grid.classList.toggle('open'); document.getElementById('p-grid-btn').classList.toggle('on', grid.classList.contains('open')); };
+      document.getElementById('p-notes-btn').onclick = () => { document.body.classList.toggle('show-notes'); document.getElementById('p-notes-btn').classList.toggle('on', document.body.classList.contains('show-notes')); };
+      document.getElementById('p-laser-btn').onclick = () => { laserOn = !laserOn; laser.style.display = laserOn ? 'block' : 'none'; document.getElementById('p-laser-btn').classList.toggle('on', laserOn); };
+      document.getElementById('p-fs-btn').onclick = () => { if (!document.fullscreenElement) document.documentElement.requestFullscreen?.(); else document.exitFullscreen?.(); };
+      document.getElementById('p-exit-btn').onclick = () => exitPresent();
+      addEventListener('mousemove', (e) => { if (laserOn) { laser.style.left = e.clientX + 'px'; laser.style.top = e.clientY + 'px'; } });
+      setInterval(() => {
+        if (!timerOn || !document.body.classList.contains('present')) return;
+        sec++;
+        document.getElementById('p-timer').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+      }, 1000);
+    };
+
+    const enterPresent = (startIdx) => {
+      mountPresenter();
+      document.body.classList.add('present');
+      if (launchBtn) launchBtn.style.display = 'none';
+      show(startIdx !== undefined ? startIdx : ((parseInt(location.hash.slice(1), 10) || 1) - 1));
+    };
+    const exitPresent = () => {
+      document.body.classList.remove('present', 'show-notes');
+      if (grid) grid.classList.remove('open');
+      if (laser) { laserOn = false; laser.style.display = 'none'; }
+      if (launchBtn) launchBtn.style.display = 'flex';
+      slides[i]?.scrollIntoView({ behavior: 'instant', block: 'center' });
+    };
+
+    const next = (skipFragments = false) => {
+      if (!skipFragments) {
+        const hidden = stepsOf(slides[i]).find((el) => !el.classList.contains('step-on'));
+        if (hidden) { hidden.classList.add('step-on'); return; }
+      }
+      show(i + 1);
+    };
+    const prev = () => show(i - 1, true);
+
+    addEventListener('hashchange', () => { if (document.body.classList.contains('present')) show((parseInt(location.hash.slice(1), 10) || 1) - 1); });
+    addEventListener('keydown', (e) => {
+      if (e.key === 'p' || e.key === 'P') { if (document.body.classList.contains('present')) exitPresent(); else enterPresent(i); return; }
+      if (!document.body.classList.contains('present')) return;
+      if (e.target.closest?.('input, select, textarea')) return; // range levers keep their own arrow keys
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); next(e.shiftKey); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); prev(); }
+      else if (e.key === 'Home') show(0);
+      else if (e.key === 'End') show(slides.length - 1, true);
+      else if (e.key === 'a' || e.key === 'A') document.getElementById('p-audio-btn')?.click();
+      else if (e.key === 'c' || e.key === 'C') document.getElementById('p-cap-btn')?.click();
+      else if (e.key === 'g' || e.key === 'G') document.getElementById('p-grid-btn')?.click();
+      else if (e.key === 'n' || e.key === 'N') document.getElementById('p-notes-btn')?.click();
+      else if (e.key === 'l' || e.key === 'L') document.getElementById('p-laser-btn')?.click();
+      else if (e.key === 't' || e.key === 'T') { sec = 0; timerOn = true; }
+      else if (e.key === 'f' || e.key === 'F') document.getElementById('p-fs-btn')?.click();
+      else if (e.key === 'Escape') { grid?.classList.remove('open'); if (toast) toast.style.display = 'none'; }
+    });
+
+    if (!isAutomation) {
+      launchBtn = document.createElement('button');
+      launchBtn.textContent = '▶ 발표 모드 (P)';
+      launchBtn.style.cssText = 'position:fixed;right:24px;bottom:24px;z-index:95;display:flex;align-items:center;gap:8px;padding:12px 20px;border:0;border-radius:999px;background:linear-gradient(135deg,#0f3d6e,#e8710a);color:#ffffff;font:700 15px/1 Pretendard,sans-serif;cursor:pointer;box-shadow:0 12px 32px rgba(0,0,0,0.35);';
+      launchBtn.onclick = () => enterPresent(0);
+      document.body.appendChild(launchBtn);
+    }
+    if (isAutoPresent) enterPresent();
   })();
 </script>
 </body>

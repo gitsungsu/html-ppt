@@ -1,6 +1,6 @@
 # Style selection rubric
 
-Run this before choosing a style. Record the result as a style profile in the deck (format in SKILL.md, "Style profile"), so the choice can be explained and revised.
+Run this before choosing a stack ("style" below means the stack, styles 1–4 in SKILL.md). It comes after the communication contract and slide plan in `deck-planning.md`, which supply the purpose, audience and counts; the visual direction (mode and visual style) is chosen separately in `design-system.md`. Record the result in the style profile (SKILL.md, "Style profile"), so the choice can be explained and revised.
 
 ## 1. Purpose and audience
 

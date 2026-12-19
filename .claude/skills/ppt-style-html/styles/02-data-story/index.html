@@ -10,68 +10,125 @@ audience: executives, live talk
 primary: 2 Data Story (HTML + Tailwind + ECharts SVG, html-ppt slide format)
 blend: none
 rule: user choice (starter sample: one chart with static labels)
+reading: balanced
+direction: pyramid + data-journalism (tokens in :root; chart colours read from the tokens)
+plan (NN | rhythm | title | audience move | relationship → form):
+  01 | anchor | 2026 상반기 제품 로드맵 | knows the topic and period | none → title
+  02 | dense  | 신규 사용자 전환율 18% 개선 | believes the onboarding work paid off | three peer values → KPI cards
+  03 | dense  | 분기별 활성 사용자 | sees the growth | values over time → ECharts bar
+  04 | dense  | 진행 단계 | compares the stages | row × column facts → table
+  05 | anchor | 다음 분기 목표 | knows the next actions | parallel items → checklist
 -->
 <style>
+  /* Design tokens: the deck's colour roles, set once here (ppt-master's spec_lock, in CSS). Restyle the deck by editing these values only.
+     Use them as Tailwind classes (text-(--primary), bg-(--surface)) or var(--primary). Values stay hex: the converter reads the computed colour. */
+  :root { --bg: #ffffff; --surface: #f1f5f9; --primary: #0369a1; --primary-soft: #e0f2fe; --text: #111111; --muted: #555555; --divider: #cbd5e1; }
   @font-face { font-family: "Pretendard"; font-weight: 400; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2") format("woff2"); }
   @font-face { font-family: "Pretendard"; font-weight: 600; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-SemiBold.woff2") format("woff2"); }
   @font-face { font-family: "Pretendard"; font-weight: 700; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Bold.woff2") format("woff2"); }
   body { margin: 0; padding: 24px 0; background: #e5e7eb; font-family: "Pretendard", "Malgun Gothic", sans-serif; }
   /* Each slide is exactly 1280x720 px (16:9). The PPT converter reads every section.slide, so all slides stay in the page. */
-  section.slide { position: relative; box-sizing: border-box; width: 1280px; height: 720px; margin: 0 auto 24px; padding: 64px 96px; overflow: hidden; background: #ffffff; color: #111111; }
+  section.slide { position: relative; box-sizing: border-box; width: 1280px; height: 720px; margin: 0 auto 24px; padding: 64px 96px; overflow: hidden; background: var(--bg); color: var(--text); }
   section.slide .notes { display: none; }
   table { border-collapse: collapse; width: 100%; font-size: 24px; }
-  th { background: #f1f5f9; text-align: left; font-weight: 600; padding: 16px 20px; border-bottom: 2px solid #cbd5e1; }
-  td { padding: 16px 20px; border-bottom: 1px solid #cbd5e1; }
-  /* Presenter: ?present shows one slide at a time (arrows, Home, End), scaled to fit the window. The default page is stacked.
-     Hidden slides keep their layout (visibility, not display), so charts and diagrams are drawn at full size. */
-  body.present { margin: 0; padding: 0; background: #000; overflow: hidden; }
-  body.present section.slide { position: fixed; left: 50%; top: 50%; margin: 0; visibility: hidden; transform: translate(-50%, -50%) scale(var(--fit, 1)); }
-  body.present section.slide.current { visibility: visible; }
+  th { background: var(--surface); text-align: left; font-weight: 600; padding: 16px 20px; border-bottom: 2px solid var(--divider); }
+  td { padding: 16px 20px; border-bottom: 1px solid var(--divider); }
+  /* Presenter: ?present shows one slide at a time with Pro HUD (G grid, N notes, L laser, T timer, F fullscreen). */
+  body.present { margin: 0; padding: 0; background: #090d16; overflow: hidden; }
+  body.present section.slide { position: fixed; left: 50%; top: 50%; margin: 0; visibility: hidden; opacity: 0; transform: translate(-50%, -48%) scale(var(--fit, 1)); transition: opacity var(--m-page) ease, transform var(--m-page) ease; }
+  body.present section.slide.current { visibility: visible; opacity: 1; transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+  body.present.show-notes section.slide.current .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; padding: 16px 96px; background: rgba(17, 17, 17, 0.9); color: #ffffff; font-size: 22px; line-height: 1.5; }
+  /* ppt-widgets:begin — drawer · chart views · simulator · before/after · entry motion. Identical block in all three starters (01-standard, 02-data-story, 03-developer). Static DOM stays complete; controls mount only in real browsers. */
+  /* Motion tokens: every timing lives here; prefers-reduced-motion zeroes them. */
+  :root { --m-page: 260ms; --m-first: 180ms; --m-stagger: 90ms; --m-reveal: 700ms; --m-count: 900ms; --m-draw: 1300ms; --m-pop: 500ms; --m-ken: 14s; --m-ease: cubic-bezier(.2, .7, .2, 1); }
+  @media (prefers-reduced-motion: reduce) { :root { --m-page: 0ms; --m-first: 0ms; --m-stagger: 0ms; --m-reveal: 0ms; --m-count: 0ms; --m-draw: 0ms; --m-pop: 0ms; --m-ken: 0s; } body.present .svg-flow { animation: none; } }
+  body.present [data-step][data-anim="wipe"] { opacity: 1; transform: none; clip-path: inset(0 100% 0 0); transition: clip-path var(--m-reveal) var(--m-ease); }
+  body.present [data-step][data-anim="wipe"].step-on { clip-path: inset(0 0 0 0); }
+  body.present section.slide [data-reveal], body.present section.slide [data-draw] { clip-path: inset(0 100% 0 0); }
+  body.present section.slide.current [data-reveal] { clip-path: inset(0 0 0 0); transition: clip-path var(--m-reveal) var(--m-ease) calc(var(--m-first) + var(--i, 0) * var(--m-stagger)); }
+  body.present section.slide.current [data-draw] { clip-path: inset(0 0 0 0); transition: clip-path var(--m-draw) var(--m-ease) var(--m-first); }
+  body.present section.slide [data-pop] { transform: scale(0); transform-box: fill-box; transform-origin: center; }
+  body.present section.slide.current [data-pop] { transform: none; transition: transform var(--m-pop) var(--m-ease) calc(var(--m-first) + var(--i, 0) * var(--m-stagger)); }
+  body.present section.slide [data-ken] { transform: scale(1); }
+  body.present section.slide.current [data-ken] { transform: scale(1.07); transition: transform var(--m-ken) linear; }
+  [data-drawer] { cursor: pointer; }
+  .w-scrim { position: fixed; inset: 0; z-index: 120; background: rgba(9, 13, 22, 0.45); opacity: 0; visibility: hidden; transition: opacity var(--m-page) ease, visibility var(--m-page); }
+  .w-scrim.on { opacity: 1; visibility: visible; }
+  .w-drawer { position: fixed; top: 0; right: 0; bottom: 0; z-index: 121; width: min(760px, 42vw); overflow: auto; box-sizing: border-box; padding: 44px 36px; background: var(--bg); color: var(--text); border-left: 4px solid var(--accent, var(--primary)); box-shadow: -24px 0 48px rgba(0, 0, 0, 0.28); font: clamp(18px, 1.3vw, 26px)/1.65 Pretendard, "Malgun Gothic", sans-serif; word-break: keep-all; transform: translateX(105%); transition: transform 450ms var(--m-ease); }
+  .w-drawer.on { transform: none; }
+  .w-drawer h3 { margin: 0 0 18px; font-size: 1.45em; font-weight: 700; line-height: 1.3; }
+  .w-drawer .w-close { position: absolute; top: 12px; right: 14px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--surface); color: var(--text); font-size: 20px; cursor: pointer; }
+  [data-views]:not(.views-live) > [data-view] ~ [data-view] { display: none !important; }
+  [data-views].views-live > [data-view]:not(.view-on) { display: none !important; }
+  [data-view-tabs], [data-lever] .w-ctl { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  [data-view-tabs] button, [data-lever] .w-opt { border: 1px solid var(--divider); border-radius: 999px; padding: 5px 14px; background: transparent; color: var(--muted); font: 600 16px/1.2 Pretendard, "Malgun Gothic", sans-serif; cursor: pointer; }
+  [data-view-tabs] button.on, [data-lever] .w-opt.on { border-color: var(--primary); background: var(--primary); color: var(--bg); }
+  [data-lever] .w-ctl { margin-top: 8px; }
+  [data-lever] .w-track { position: relative; flex: 1; min-width: 160px; height: 20px; }
+  [data-lever] .w-rail, [data-lever] .w-fill { position: absolute; left: 0; top: 9px; height: 3px; }
+  [data-lever] .w-rail { right: 0; background: var(--divider); }
+  [data-lever] .w-fill { background: var(--accent, var(--primary)); }
+  [data-lever] .w-knob { position: absolute; top: 2px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--accent, var(--primary)); }
+  [data-lever] input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--accent, var(--primary)); }
+  [data-scenario] { cursor: pointer; }
+  [data-ba].ba-live { position: relative; display: block; overflow: hidden; touch-action: none; user-select: none; cursor: ew-resize; }
+  [data-ba].ba-live > [data-ba-side] { position: absolute; inset: 0; margin: 0; }
+  [data-ba].ba-live > [data-ba-side] img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+  [data-ba].ba-live > [data-ba-side="before"] { z-index: 2; clip-path: inset(0 calc(100% - var(--pos, 50%)) 0 0); }
+  [data-ba].ba-live figcaption { position: absolute; top: 16px; padding: 4px 12px; border-radius: 999px; background: rgba(0, 0, 0, 0.6); color: #ffffff; font: 700 15px/1.3 Pretendard, sans-serif; }
+  [data-ba].ba-live > [data-ba-side="before"] figcaption { left: 16px; }
+  [data-ba].ba-live > [data-ba-side="after"] figcaption { right: 16px; }
+  .ba-bar { position: absolute; top: 0; bottom: 0; left: var(--pos, 50%); z-index: 3; width: 2px; margin-left: -1px; background: #ffffff; pointer-events: none; }
+  .ba-knob { position: absolute; top: 50%; left: var(--pos, 50%); z-index: 4; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #ffffff; color: #111111; font: 700 16px/1 sans-serif; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35); transform: translate(-50%, -50%); pointer-events: none; }
+  /* ppt-widgets:end */
+  /* Print or "Save as PDF": one slide per page at the slide size, backgrounds kept. */
+  @page { size: 1280px 720px; margin: 0; }
+  @media print { body { padding: 0; background: none; } body > :not(section.slide) { display: none; } section.slide { margin: 0; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; } section.slide:last-of-type { break-after: auto; } }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11/dist/index.global.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 </head>
 <body>
 
-<section class="slide flex flex-col justify-center gap-6">
-  <p class="text-xl font-semibold tracking-[0.2em] text-[#0369a1]">PRODUCT ROADMAP</p>
+<section data-rhythm="anchor" class="slide flex flex-col justify-center gap-6">
+  <p class="text-xl font-semibold tracking-[0.2em] text-(--primary)">PRODUCT ROADMAP</p>
   <h1 class="text-7xl font-bold leading-tight">2026 상반기 제품 로드맵</h1>
-  <p class="text-2xl text-[#555555]">발표 시작본 · 샘플 콘텐츠</p>
+  <p class="text-2xl text-(--muted)">발표 시작본 · 샘플 콘텐츠</p>
   <aside class="notes">발표 인사와 주제 소개.</aside>
 </section>
 
-<section class="slide flex flex-col gap-10">
+<section data-rhythm="dense" class="slide flex flex-col gap-10">
   <h2 class="text-5xl font-bold">신규 사용자 전환율 18% 개선</h2>
   <div class="grid grid-cols-3 gap-8">
-    <div class="rounded-2xl bg-[#f1f5f9] p-8">
-      <p class="text-7xl font-bold text-[#0369a1]">+18%</p>
+    <div class="rounded-2xl bg-(--surface) p-8">
+      <p class="text-7xl font-bold text-(--primary)">+18%</p>
       <p class="mt-4 text-2xl font-semibold">신규 사용자 전환율</p>
-      <p class="mt-3 text-2xl break-keep text-[#555555]">온보딩 4단계를 3단계로 줄였습니다.</p>
+      <p class="mt-3 text-2xl break-keep text-(--muted)">온보딩 4단계를 3단계로 줄였습니다.</p>
     </div>
-    <div class="rounded-2xl bg-[#f1f5f9] p-8">
-      <p class="text-7xl font-bold text-[#0369a1]">+24%p</p>
+    <div class="rounded-2xl bg-(--surface) p-8">
+      <p class="text-7xl font-bold text-(--primary)">+24%p</p>
       <p class="mt-4 text-2xl font-semibold">체크리스트 완료율</p>
-      <p class="mt-3 text-2xl break-keep text-[#555555]">첫 주 안에 핵심 기능을 써 본 사용자가 늘었습니다.</p>
+      <p class="mt-3 text-2xl break-keep text-(--muted)">첫 주 안에 핵심 기능을 써 본 사용자가 늘었습니다.</p>
     </div>
-    <div class="rounded-2xl bg-[#f1f5f9] p-8">
-      <p class="text-7xl font-bold text-[#0369a1]">2.1배</p>
+    <div class="rounded-2xl bg-(--surface) p-8">
+      <p class="text-7xl font-bold text-(--primary)">2.1배</p>
       <p class="mt-4 text-2xl font-semibold">무료 체험 → 유료 전환</p>
-      <p class="mt-3 text-2xl break-keep text-[#555555]">체험 기간 중 안내 메일을 개선했습니다.</p>
+      <p class="mt-3 text-2xl break-keep text-(--muted)">체험 기간 중 안내 메일을 개선했습니다.</p>
     </div>
   </div>
   <aside class="notes">세 가지 지표가 전환율 개선을 뒷받침합니다.</aside>
 </section>
 
-<section class="slide flex flex-col gap-8">
+<section data-rhythm="dense" class="slide flex flex-col gap-8">
   <div>
     <h2 class="text-5xl font-bold">분기별 활성 사용자</h2>
-    <p class="mt-2 text-xl text-[#555555]">단위: 백만 명 · 막대 위에 값을 표시합니다</p>
+    <p class="mt-2 text-xl text-(--muted)">단위: 백만 명 · 막대 위에 값을 표시합니다</p>
   </div>
   <div id="chart" class="shrink-0" style="width: 1088px; height: 400px;"></div>
   <aside class="notes">Q2에 1.5백만 명으로 상반기 가장 높았습니다.</aside>
 </section>
 
-<section class="slide flex flex-col gap-10">
+<section data-rhythm="dense" class="slide flex flex-col gap-10">
   <h2 class="text-5xl font-bold">진행 단계</h2>
   <table>
     <tr><th>단계</th><th>기간</th><th>상태</th></tr>
@@ -83,53 +140,254 @@ rule: user choice (starter sample: one chart with static labels)
   <aside class="notes">네 단계를 모두 마쳤습니다.</aside>
 </section>
 
-<section class="slide flex flex-col justify-center gap-10">
+<section data-rhythm="anchor" class="slide flex flex-col justify-center gap-10">
   <h2 class="text-5xl font-bold">다음 분기 목표</h2>
   <ul class="flex flex-col gap-6 text-3xl">
     <li>✓ 온보딩 완료율 70% 달성</li>
     <li>✓ 유료 전환 경로 A/B 테스트</li>
     <li>✓ 분기 리뷰 자료 자동 생성</li>
   </ul>
-  <p class="text-2xl text-[#555555]">질문과 의견을 받습니다.</p>
+  <p class="text-2xl text-(--muted)">질문과 의견을 받습니다.</p>
   <aside class="notes">질문을 받고 마무리합니다.</aside>
 </section>
 
+<script data-ppt-widgets>
+  // ppt-widgets:begin — identical block in all three starters (styles/01-standard, 02-data-story, 03-developer); see references/html-craft-and-interactions.md §Data & Story Widgets.
+  // Presenters call window.pptWidgets.playEntry(slide) when a ?present slide becomes current.
+  window.pptWidgets = (function () {
+    const isAutomation = navigator.webdriver === true;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const fmt = (v, d, comma) => (comma ? v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }) : v.toFixed(d));
+    const formulaValue = (f, vals) => (f.type === 'product' ? (f.k ?? 1) * (f.use || []).reduce((p, id) => p * vals[id], 1)
+      : f.type === 'linear' ? (f.b ?? 0) + Object.entries(f.c || {}).reduce((s, [id, c]) => s + c * vals[id], 0) : NaN);
+
+    // Drawer: <el data-drawer="id"> opens <template id="id" data-title="…"> in a side panel outside every slide.
+    let scrim = null, drawer = null;
+    const closeDrawer = () => { scrim?.classList.remove('on'); drawer?.classList.remove('on'); };
+    const openDrawer = (tpl) => {
+      if (!drawer) {
+        scrim = document.createElement('div'); scrim.className = 'w-scrim'; scrim.onclick = closeDrawer;
+        drawer = document.createElement('aside'); drawer.className = 'w-drawer';
+        drawer.addEventListener('click', (e) => e.stopPropagation());
+        document.body.append(scrim, drawer);
+      }
+      drawer.replaceChildren();
+      const close = document.createElement('button'); close.className = 'w-close'; close.textContent = '×'; close.setAttribute('aria-label', '닫기'); close.onclick = closeDrawer;
+      drawer.appendChild(close);
+      if (tpl.dataset.title) { const h = document.createElement('h3'); h.textContent = tpl.dataset.title; drawer.appendChild(h); }
+      drawer.appendChild(tpl.content.cloneNode(true));
+      scrim.classList.add('on'); drawer.classList.add('on');
+    };
+    document.querySelectorAll('[data-drawer]').forEach((el) => el.addEventListener('click', (e) => {
+      const tpl = document.getElementById(el.dataset.drawer);
+      if (tpl?.content) { e.stopPropagation(); openDrawer(tpl); }
+    }));
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+    // Controls mount only in real browsers: html-ppt and the checker (webdriver) see the complete static DOM.
+    if (!isAutomation) {
+      // Chart views: [data-views] holds 2–3 [data-view="label"] children of the same data; tabs go into [data-view-tabs].
+      document.querySelectorAll('[data-views]').forEach((wrap) => {
+        const views = [...wrap.children].filter((c) => c.hasAttribute('data-view'));
+        const tabs = wrap.querySelector('[data-view-tabs]');
+        if (views.length < 2 || !tabs) return;
+        const pick = (k) => {
+          views.forEach((v, j) => v.classList.toggle('view-on', j === k));
+          [...tabs.children].forEach((b, j) => b.classList.toggle('on', j === k));
+        };
+        views.forEach((v, k) => {
+          const b = document.createElement('button'); b.type = 'button'; b.textContent = v.dataset.view || `보기 ${k + 1}`;
+          b.onclick = (e) => { e.stopPropagation(); pick(k); };
+          tabs.appendChild(b);
+        });
+        wrap.classList.add('views-live'); pick(0);
+      });
+
+    }
+
+    // Simulator: [data-lever] range (data-min/max/step-size/value) or options (data-options JSON) → [data-metric] formula JSON.
+    // Controls render in every mode, so static, print and PPTX show the same lever positions as the browser (no layout shift);
+    // only real browsers get live inputs. [data-lever-out="id"] mirrors a lever anywhere in the sim (data-show="value" → its number).
+    document.querySelectorAll('[data-sim]').forEach((sim) => {
+      const live = !isAutomation;
+      const levers = [...sim.querySelectorAll('[data-lever]')];
+      const metrics = [...sim.querySelectorAll('[data-metric]')];
+      const vals = {}, setters = {};
+      // static keeps the authored metric text, so check-starter can compare it with the formula
+      const recompute = () => live && metrics.forEach((m) => {
+        const v = formulaValue(JSON.parse(m.dataset.metric), vals);
+        m.textContent = Number.isFinite(v) ? fmt(v, Number(m.dataset.decimals || 0), true) : '—';
+      });
+      const mirror = (id, label) => sim.querySelectorAll(`[data-lever-out="${id}"]`).forEach((o) => {
+        o.textContent = o.dataset.show === 'value' ? fmt(vals[id], Number(o.dataset.decimals || 0), true) : label;
+      });
+      levers.forEach((lv) => {
+        const id = lv.dataset.lever, out = lv.querySelector('[data-lever-value]');
+        lv.querySelectorAll(':scope > .w-ctl').forEach((n) => n.remove()); // a bundled deck carries the static copy
+        const ctl = document.createElement('div'); ctl.className = 'w-ctl';
+        const opts = lv.dataset.options ? JSON.parse(lv.dataset.options) : null;
+        if (opts) {
+          const btns = opts.map((o) => {
+            const b = document.createElement(live ? 'button' : 'span');
+            if (live) b.type = 'button';
+            b.className = 'w-opt'; b.textContent = o.label; ctl.appendChild(b);
+            return b;
+          });
+          setters[id] = (v) => {
+            const k = Math.max(0, opts.findIndex((o) => o.value === Number(v)));
+            vals[id] = opts[k].value; btns.forEach((b, j) => b.classList.toggle('on', j === k));
+            if (out) out.textContent = opts[k].label;
+            mirror(id, opts[k].label); recompute();
+          };
+          if (live) btns.forEach((b, k) => { b.onclick = (e) => { e.stopPropagation(); setters[id](opts[k].value); }; });
+        } else {
+          const lo = Number(lv.dataset.min), hi = Number(lv.dataset.max), d = Number(lv.dataset.decimals || 0);
+          let paint;
+          if (live) {
+            const r = document.createElement('input'); r.type = 'range';
+            r.min = lo; r.max = hi; r.step = lv.dataset.stepSize || 1; // not data-step: that attribute is the progressive-reveal fragment
+            r.oninput = () => setters[id](r.value);
+            r.addEventListener('click', (e) => e.stopPropagation());
+            ctl.appendChild(r);
+            paint = (v) => { r.value = v; return Number(r.value); };
+          } else {
+            const track = document.createElement('div'); track.className = 'w-track';
+            track.innerHTML = '<span class="w-rail"></span><span class="w-fill"></span><span class="w-knob"></span>';
+            ctl.appendChild(track);
+            paint = (v) => {
+              const p = `${((v - lo) / (hi - lo)) * 100}%`;
+              track.querySelector('.w-fill').style.width = p; track.querySelector('.w-knob').style.left = p;
+              return Number(v);
+            };
+          }
+          setters[id] = (v) => {
+            vals[id] = paint(v);
+            const label = fmt(vals[id], d, true);
+            if (out) out.textContent = label;
+            mirror(id, label); recompute();
+          };
+        }
+        lv.appendChild(ctl);
+        vals[id] = Number(lv.dataset.value);
+      });
+      levers.forEach((lv) => setters[lv.dataset.lever](Number(lv.dataset.value)));
+      if (live) sim.querySelectorAll('[data-scenario]').forEach((sc) => sc.addEventListener('click', (e) => {
+        e.stopPropagation();
+        Object.entries(JSON.parse(sc.dataset.scenario)).forEach(([id, v]) => setters[id]?.(v));
+      }));
+    });
+
+    if (!isAutomation) {
+      // Before/after: static = two figures side by side; live = stacked with a drag handle.
+      document.querySelectorAll('[data-ba]').forEach((ba) => {
+        if (!ba.querySelector('[data-ba-side="before"]') || !ba.querySelector('[data-ba-side="after"]')) return;
+        ba.style.height = `${ba.offsetHeight}px`;
+        ba.classList.add('ba-live');
+        const bar = document.createElement('div'); bar.className = 'ba-bar';
+        const knob = document.createElement('div'); knob.className = 'ba-knob'; knob.textContent = '‹ ›';
+        ba.append(bar, knob);
+        const setPos = (x) => { const r = ba.getBoundingClientRect(); ba.style.setProperty('--pos', `${Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100))}%`); };
+        let drag = false;
+        ba.addEventListener('pointerdown', (e) => { e.preventDefault(); drag = true; ba.setPointerCapture(e.pointerId); setPos(e.clientX); });
+        ba.addEventListener('pointermove', (e) => { if (drag) setPos(e.clientX); });
+        ['pointerup', 'pointercancel'].forEach((t) => ba.addEventListener(t, () => { drag = false; }));
+        ba.addEventListener('click', (e) => e.stopPropagation());
+      });
+    }
+
+    // Entry motion for the current ?present slide: stagger index for [data-reveal]/[data-pop], count-up for [data-count].
+    const playEntry = (slide) => {
+      ['[data-reveal]', '[data-pop]'].forEach((sel) => slide.querySelectorAll(sel).forEach((el, k) => el.style.setProperty('--i', k)));
+      const dur = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--m-count'));
+      slide.querySelectorAll('[data-count]').forEach((el) => {
+        const final = (el.dataset.final ??= el.textContent);
+        const m = final.match(/-?[\d,]*\.?\d+/);
+        if (!m || reduced || !(dur > 0)) { el.textContent = final; return; }
+        const target = Number(m[0].replace(/,/g, '')), d = (m[0].split('.')[1] || '').length, comma = m[0].includes(',');
+        const t0 = performance.now();
+        const tick = (t) => {
+          const p = Math.min(1, (t - t0) / dur);
+          if (p >= 1 || !slide.classList.contains('current')) { el.textContent = final; return; }
+          el.textContent = final.slice(0, m.index) + fmt(target * (1 - (1 - p) ** 3), d, comma) + final.slice(m.index + m[0].length);
+          requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+    };
+    return { playEntry, closeDrawer };
+  })();
+  // ppt-widgets:end
+</script>
 <script>
+  // Library options (ECharts, Mermaid) take colours from the design tokens.
+  const token = (name) => getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim();
   // ECharts draws the chart as SVG, so the figure is vector shapes and text in the page (and in the PPT).
   echarts.init(document.getElementById('chart'), null, { renderer: 'svg' }).setOption({
     animation: false,
     textStyle: { fontFamily: 'Pretendard, "Malgun Gothic", sans-serif' },
     grid: { left: 40, right: 40, top: 48, bottom: 56 },
-    xAxis: { type: 'category', data: ['Q1', 'Q2'], axisLine: { lineStyle: { color: '#cbd5e1' } }, axisTick: { show: false }, axisLabel: { fontSize: 22, color: '#555555' } },
+    xAxis: { type: 'category', data: ['Q1', 'Q2'], axisLine: { lineStyle: { color: token('divider') } }, axisTick: { show: false }, axisLabel: { fontSize: 22, color: token('muted') } },
     yAxis: { type: 'value', show: false },
     series: [{
       type: 'bar',
       data: [1.2, 1.5],
       barWidth: '52%',
-      itemStyle: { color: '#0369a1' },
-      label: { show: true, position: 'top', fontSize: 22, color: '#111111', formatter: '{c}' },
+      itemStyle: { color: token('primary') },
+      label: { show: true, position: 'top', fontSize: 22, color: token('text'), formatter: '{c}' },
     }],
   });
 
-  // Presenter (optional): ?present shows one slide at a time. The converter reads the default stacked page.
+  // Pro Web Presenter (?present): HUD, Grid (G), Notes (N), Laser (L), Timer (T), Fullscreen (F).
   (function () {
     if (!new URLSearchParams(location.search).has('present')) return;
     const slides = [...document.querySelectorAll('section.slide')];
-    let i = 0;
+    document.body.classList.add('present');
+    const st = document.createElement('style');
+    st.textContent = '.p-hud{position:fixed;left:0;right:0;bottom:0;z-index:90;display:flex;align-items:center;justify-content:space-between;padding:8px 20px;background:rgba(9,13,22,.82);color:#cbd5e1;font:600 13px/1 Pretendard,sans-serif;opacity:.25;transition:opacity .2s}.p-hud:hover{opacity:1}.p-prog{position:fixed;left:0;bottom:0;height:3px;background:var(--primary,#0369a1);z-index:95;transition:width .2s}.p-hud button{background:rgba(255,255,255,.08);color:#e2e8f0;border:1px solid rgba(255,255,255,.16);border-radius:6px;padding:5px 10px;font:inherit;cursor:pointer}.p-grid{position:fixed;inset:0;z-index:100;background:rgba(9,13,22,.95);padding:32px;overflow:auto;display:none;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:18px;align-content:start}.p-grid.open{display:grid}.p-gcard{background:#131c31;border:2px solid #283557;border-radius:12px;padding:14px;color:#f1f5f9;cursor:pointer}.p-gcard.cur{border-color:#38bdf8}.p-laser{position:fixed;width:16px;height:16px;border-radius:50%;background:#ef4444;box-shadow:0 0 12px 4px rgba(239,68,68,.75);pointer-events:none;z-index:110;display:none;transform:translate(-50%,-50%)}';
+    document.head.appendChild(st);
+    const prog = document.createElement('div'); prog.className = 'p-prog';
+    const hud = document.createElement('div'); hud.className = 'p-hud';
+    hud.innerHTML = `<div style="display:flex;gap:12px"><span id="p-idx">1 / ${slides.length}</span><span id="p-timer">00:00</span></div><div style="display:flex;gap:6px"><button id="p-g">그리드 (G)</button><button id="p-n">노트 (N)</button><button id="p-l">레이저 (L)</button></div>`;
+    const grid = document.createElement('div'); grid.className = 'p-grid';
+    const laser = document.createElement('div'); laser.className = 'p-laser';
+    document.body.append(prog, hud, grid, laser);
+    let i = 0, sec = 0, laserOn = false;
     const show = (n) => {
       i = Math.max(0, Math.min(slides.length - 1, n));
+      slides[i].classList.remove('current'); void slides[i].offsetWidth; // restart entry motion from its hidden state
       slides.forEach((s, k) => s.classList.toggle('current', k === i));
+      window.pptWidgets?.playEntry(slides[i]);
+      history.replaceState(null, '', '#' + (i + 1));
+      document.getElementById('p-idx').textContent = `${i + 1} / ${slides.length}`;
+      prog.style.width = `${((i + 1) / slides.length) * 100}%`;
+      grid.querySelectorAll('.p-gcard').forEach((c, k) => c.classList.toggle('cur', k === i));
     };
-    document.body.classList.add('present');
+    slides.forEach((s, idx) => {
+      const h = s.querySelector('h1,h2,h3');
+      const card = document.createElement('div'); card.className = 'p-gcard';
+      card.innerHTML = `<div style="font-size:12px;color:#38bdf8;font-weight:700">${String(idx + 1).padStart(2, '0')}</div><div style="font-size:14px;font-weight:700;margin-top:4px">${h ? h.textContent.trim() : 'Slide ' + (idx + 1)}</div>`;
+      card.onclick = () => { grid.classList.remove('open'); show(idx); };
+      grid.appendChild(card);
+    });
     const fit = () => document.documentElement.style.setProperty('--fit', Math.min(innerWidth / 1280, innerHeight / 720));
-    fit();
-    addEventListener('resize', fit);
-    show(0);
+    fit(); addEventListener('resize', fit);
+    const fromHash = () => (parseInt(location.hash.slice(1), 10) || 1) - 1;
+    show(fromHash()); addEventListener('hashchange', () => show(fromHash()));
+    document.getElementById('p-g').onclick = () => grid.classList.toggle('open');
+    document.getElementById('p-n').onclick = () => document.body.classList.toggle('show-notes');
+    document.getElementById('p-l').onclick = () => { laserOn = !laserOn; laser.style.display = laserOn ? 'block' : 'none'; };
+    addEventListener('mousemove', (e) => { if (laserOn) { laser.style.left = e.clientX + 'px'; laser.style.top = e.clientY + 'px'; } });
+    setInterval(() => { sec++; document.getElementById('p-timer').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`; }, 1000);
     addEventListener('keydown', (e) => {
-      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) show(i + 1);
-      else if (['ArrowLeft', 'PageUp'].includes(e.key)) show(i - 1);
+      if (e.target.closest?.('input, select, textarea')) return; // range levers keep their own arrow keys
+      if (['ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); show(i + 1); }
+      else if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); show(i - 1); }
       else if (e.key === 'Home') show(0);
       else if (e.key === 'End') show(slides.length - 1);
+      else if (e.key === 'g' || e.key === 'G') grid.classList.toggle('open');
+      else if (e.key === 'n' || e.key === 'N') document.body.classList.toggle('show-notes');
+      else if (e.key === 'l' || e.key === 'L') document.getElementById('p-l').click();
+      else if (e.key === 'Escape') grid.classList.remove('open');
     });
   })();
 </script>

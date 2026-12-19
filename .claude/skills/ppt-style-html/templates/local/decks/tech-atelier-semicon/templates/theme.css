@@ -1,0 +1,106 @@
+:root {
+    --bg: #ffffff;
+    --surface: #f4f7fb;
+    --surface-2: #eaf0f8;
+    --primary: #14335c;
+    --primary-soft: #e6edf7;
+    --accent: #e8710a;
+    --accent-text: #c2410c;
+    --accent-soft: #fff3e6;
+    --accent-2: #0f766e;
+    --accent-2-soft: #e6f4f2;
+    --text: #1f2937;
+    --muted: #526071;
+    --divider: #cbd5e1;
+  }
+  @font-face { font-family: "Pretendard"; font-weight: 400; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Regular.woff2") format("woff2"); }
+  @font-face { font-family: "Pretendard"; font-weight: 600; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-SemiBold.woff2") format("woff2"); }
+  @font-face { font-family: "Pretendard"; font-weight: 700; src: url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/woff2/Pretendard-Bold.woff2") format("woff2"); }
+
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 24px 0; background: #dde3ec; font-family: "Pretendard", "Malgun Gothic", sans-serif; font-variant-numeric: tabular-nums; }
+  section.slide {
+    position: relative; width: 1280px; height: 720px; margin: 0 auto 24px;
+    padding: 36px 68px 34px; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; word-break: keep-all;
+    font-size: 20px; line-height: 1.45;
+  }
+  section.slide .notes { display: none; }
+  section.slide p, section.slide h1, section.slide h2, section.slide h3, section.slide ul, section.slide ol { margin: 0; padding: 0; }
+
+  /* Left editorial spine (subtle cross-page continuity, native rectangle in PPTX) */
+  .spine { position: absolute; left: 0; top: 0; width: 10px; height: 720px; background: var(--primary); }
+
+  /* Shared top header: section pill + interactive 8-step process rail */
+  .head { display: flex; align-items: center; justify-content: space-between; height: 32px; flex-shrink: 0; }
+  .kicker { display: inline-flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 700; color: var(--accent-2); letter-spacing: 0.01em; }
+  .kicker .dot { width: 10px; height: 10px; border-radius: 3px; background: var(--accent); display: inline-block; transform: rotate(45deg); }
+  .rail { display: flex; align-items: center; gap: 6px; }
+  .rail-lbl { font-size: 16px; color: var(--muted); font-weight: 600; margin-right: 4px; }
+  .rail span.step-node {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 28px; height: 28px; border-radius: 14px;
+    border: 2px solid var(--divider); background: var(--bg);
+    font-size: 16px; font-weight: 700; color: var(--muted);
+  }
+  .rail span.step-node.done { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .rail span.step-node.on { border-color: var(--primary); background: var(--accent); color: #111827; }
+
+  h2.title { margin-top: 8px; font-size: 40px; line-height: 1.2; font-weight: 700; color: var(--primary); letter-spacing: -0.02em; flex-shrink: 0; }
+  p.lead { margin-top: 6px; font-size: 21px; line-height: 1.4; color: var(--muted); flex-shrink: 0; }
+  .body { flex: 1; min-height: 0; display: flex; margin-top: 16px; }
+  .foot { display: flex; justify-content: space-between; align-items: center; gap: 24px; height: 26px; margin-top: 12px; padding-top: 6px; border-top: 1px solid var(--divider); font-size: 16px; line-height: 20px; color: var(--muted); flex-shrink: 0; }
+
+  /* Visual craft utilities (Boundary Ladder: soft surface > left accent > subtle hairline > focal card) */
+  .panel-soft { background: var(--surface); border-radius: 14px; padding: 16px 20px; }
+  .panel-accent { background: var(--surface); border-radius: 14px; padding: 16px 20px; border-left: 5px solid var(--accent); }
+  .panel-teal { background: var(--accent-2-soft); border-radius: 14px; padding: 16px 20px; border-left: 5px solid var(--accent-2); }
+  .panel-navy { background: var(--primary); color: #ffffff; border-radius: 14px; padding: 16px 20px; }
+  .panel-outline { background: var(--bg); border: 2px solid var(--primary); border-radius: 14px; padding: 16px 20px; }
+  .panel-focal { background: var(--bg); border: 2.5px solid var(--primary); border-radius: 14px; padding: 16px 20px; box-shadow: 5px 5px 0.1px var(--accent); }
+
+  /* Styled image framing (aligned height, subtle hairline + caption bar, zero dead-float) */
+  .img-frame { background: var(--surface); border: 2px solid var(--divider); border-radius: 16px; padding: 10px 10px 8px; display: flex; flex-direction: column; }
+  .img-frame.accent-frame { border-color: var(--primary); box-shadow: 6px 6px 0.1px var(--primary-soft); }
+  .img-frame img { display: block; width: 100%; border-radius: 10px; object-fit: contain; background: #ffffff; }
+  .img-cap { margin-top: 6px; font-size: 16px; line-height: 20px; color: var(--muted); text-align: right; }
+
+  /* Crisp editorial tables */
+  table.clean { width: 100%; border-collapse: collapse; font-size: 19px; line-height: 1.38; }
+  table.clean th { padding: 10px 14px; background: var(--primary); color: #ffffff; font-weight: 700; text-align: left; }
+  table.clean td { padding: 10px 14px; border-bottom: 1.5px solid var(--divider); vertical-align: middle; }
+  table.clean tr:nth-child(even) td { background: var(--surface); }
+  table.clean td.key { font-weight: 700; color: var(--primary); }
+
+  .pill-navy { display: inline-block; padding: 3px 10px; border-radius: 8px; background: var(--primary); color: #ffffff; font-size: 16px; font-weight: 700; }
+  .pill-teal { display: inline-block; padding: 3px 10px; border-radius: 8px; background: var(--accent-2); color: #ffffff; font-size: 16px; font-weight: 700; }
+  .pill-orange { display: inline-block; padding: 3px 10px; border-radius: 8px; background: var(--accent); color: #111827; font-size: 16px; font-weight: 700; }
+  .c-navy { color: var(--primary); }
+  .c-accent { color: var(--accent-text); }
+  .c-teal { color: var(--accent-2); }
+  .c-muted { color: var(--muted); }
+  .b { font-weight: 700; }
+
+  /* Dual-Mode Interactive Layer: active ONLY under ?present (static/PPTX stays crisp & overlap-free) */
+  body.present { margin: 0; padding: 0; background: #090e1a; overflow: hidden; }
+  body.present section.slide { position: fixed; left: 50%; top: 50%; margin: 0; visibility: hidden; opacity: 0; transform: translate(-50%, -48%) scale(var(--fit, 1)); transition: opacity 260ms ease, transform 280ms ease; box-shadow: 0 28px 72px rgba(0, 0, 0, 0.55); }
+  body.present section.slide.current { visibility: visible; opacity: 1; transform: translate(-50%, -50%) scale(var(--fit, 1)); }
+  body.present.show-notes section.slide.current .notes { display: block; position: absolute; left: 0; right: 0; bottom: 0; max-height: 46%; overflow: auto; padding: 18px 68px; background: rgba(15, 23, 42, 0.94); color: #f8fafc; font-size: 19px; line-height: 1.55; border-top: 3px solid var(--accent); }
+  body.present [data-step] { opacity: 0.16; transform: translateY(8px); transition: opacity 250ms ease, transform 250ms ease; }
+  body.present [data-step].step-on { opacity: 1; transform: translateY(0); }
+  body.present [data-stepper] [data-step-item] { cursor: pointer; transition: transform 180ms ease, opacity 180ms ease, box-shadow 180ms ease; }
+  body.present [data-stepper].has-focus [data-step-item]:not(.is-focused) { opacity: 0.38; }
+  body.present [data-stepper] [data-step-item].is-focused { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--accent); }
+  body.present [data-compare] [data-side] { cursor: pointer; transition: transform 180ms ease, opacity 180ms ease, box-shadow 180ms ease; }
+  body.present [data-compare].has-focus [data-side]:not(.is-focused) { opacity: 0.35; }
+  body.present [data-compare] [data-side].is-focused { transform: scale(1.015); box-shadow: 0 0 0 3px var(--accent); }
+  body.present [data-quiz-item] .quiz-ans { cursor: pointer; transition: filter 220ms ease, opacity 220ms ease; }
+  body.present [data-quiz-item] .quiz-ans:not(.revealed) { filter: blur(8px); opacity: 0.35; user-select: none; }
+  body.present [data-term] { text-decoration: underline dotted var(--accent-text); text-underline-offset: 4px; cursor: help; }
+  body.present .rail span.step-node { cursor: pointer; }
+  @keyframes dashFlow { to { stroke-dashoffset: -28; } }
+  body.present .svg-flow { stroke-dasharray: 8 6; animation: dashFlow 1.05s linear infinite; }
+
+  @page { size: 1280px 720px; margin: 0; }
+  @media print { body { padding: 0; background: none; } body > :not(section.slide) { display: none !important; } section.slide { margin: 0; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; } section.slide:last-of-type { break-after: auto; } }

@@ -1,0 +1,28 @@
+[
+  {
+    "id": "tech-atelier-semicon",
+    "kind": "deck",
+    "title": "Tech Atelier 교재 템플릿",
+    "description": "반도체 8대 공정 v2에서 추출한 재사용 덱 템플릿",
+    "canvas": {
+      "w": 1280,
+      "h": 720
+    },
+    "tokens": {
+      "--bg": "#ffffff",
+      "--surface": "#f4f7fb",
+      "--surface-2": "#eaf0f8",
+      "--primary": "#14335c",
+      "--primary-soft": "#e6edf7",
+      "--accent": "#e8710a",
+      "--accent-text": "#c2410c",
+      "--accent-soft": "#fff3e6",
+      "--accent-2": "#0f766e",
+      "--accent-2-soft": "#e6f4f2",
+      "--text": "#1f2937",
+      "--muted": "#526071",
+      "--divider": "#cbd5e1"
+    },
+    "root": "C:\\claude-api\\ppt-master\\.claude\\skills\\ppt-style-html\\templates\\local\\decks\\tech-atelier-semicon"
+  }
+]

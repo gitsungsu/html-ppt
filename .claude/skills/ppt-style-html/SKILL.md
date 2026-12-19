@@ -1,142 +1,157 @@
 ---
 name: ppt-style-html
-description: Turn content into a PPT-style HTML presentation that converts to PowerPoint with native text and shapes (styles 1–3; the Marp style 4 is not converted; 16:9 slides, white or dark background, no animation by default). Picks a style (Standard, Data Story, Developer, or Document) from the purpose, audience and content, or blends them. Use when the user asks for an HTML slide deck, PPT-style HTML, 발표 슬라이드 HTML, or a web presentation built from notes or a document.
+description: >-
+  Full-featured Dual-Mode HTML Presentation Studio with 100% capability parity
+  to ppt-master PLUS web-native interactive superpowers. Generates, beautifies,
+  reconstructs (from images/PDFs/PPTX/docs/URLs/topics), templates (Brand/Style/
+  Layout/Deck & PPTX masters), edits, animates, narrates (TTS + SRT subtitles),
+  and exports presentations across all 8 canvas formats (16:9, 4:3, 1920x1080,
+  1:1, 3:4, 9:16 Story, A4, custom WxH) and 18 visual styles — as portable
+  HTML decks with Pro Web Presenter + non-overlapping interactive widgets,
+  native editable PowerPoint (.pptx via html-ppt), PDF, and narrated MP4 video.
+  Includes a pre-build Confirm UI (3 live HTML mockups) and a post-build Live
+  Slide Editor. Use whenever the user asks for an HTML slide deck, PPT-style
+  HTML, web presentation, beautify/reconstruct/template/narrate/animate slides
+  in HTML, or Dual-Mode HTML+PPTX decks.
 ---
 
-# ppt-style-html: content → PowerPoint-ready HTML slides
+# ppt-style-html: Dual-Mode HTML Presentation Studio (Full `ppt-master` Parity + Web Superpowers)
 
-The HTML is an intermediate format for PowerPoint. Layout, text, tables, charts and icons should survive `html-ppt` conversion as native objects, so the starters use the html-ppt slide format: stacked `section.slide` elements at 1280×720, read in full by the converter. This skill writes no `.pptx` itself; the conversion step uses the separate `html-ppt` skill.
+Every capability available in `ppt-master` — **Generate (Default / Quick), Beautify PPTX 1:1, Image-to-Deck reconstruction, Create & Apply Templates (Brand/Style/Layout/Deck + PPTX Master), Edit Existing Decks, Multi-Source Intake (PDF/DOCX/XLSX/PPTX/URL/CSV), Topic Research, 8 Canvas Formats + custom `WxH`, 18 Visual Styles, Hybrid/Full-AI Image Pipeline, Per-Slide Transitions & Object Animations, TTS Narration Audio + SRT Subtitles, and MP4 Video Export** — works natively in `ppt-style-html`, plus HTML-exclusive advantages:
 
-## Styles
+- **Pre-build Confirm UI (`scripts/confirm-ui.mjs`)**: 3 **live-rendered HTML design mockups** with real-time `:root` token pickers, canvas selector (8 formats), template library selector, production mechanics switches (notes / motion / audio / video / PPTX), and a **big-picture Storyboard Editor** (card board + table view toggle, slide reorder ▲/▼, duplicate, add, delete, layout wireframe skeletons, per-slide image upload/attachment, and SVG callout/caption planning).
+- **Post-build Live Slide Editor (`scripts/slide-editor.mjs`)**: Auto-detects any canvas size; manage the deck's **big picture** (slide reorder ▲/▼, duplicate, add, delete), click any element to directly edit text/typography/color/position, upload/replace images, use the interactive **도형·캡션 (SVG Callout & Caption)** overlay editor with drag positioning and PPTX-decomposable SVG markup (`rect`/`ellipse`/`line`+`polygon` arrow/`circle` badge + caption card), edit per-slide transitions & speaker notes, tune `:root` tokens live, pin AI revision annotations (`live_editor/annotations.json`), test `?present` interactions, run quality checks, and export `.pptx`.
+- **Dual-Mode Non-Overlapping Delivery**:
+  - **Web Mode (`?present`)**: Pro Web Presenter (overview grid `G`, speaker notes `N`, laser pointer `L`, timer `T`, fullscreen `F`, narration audio `A`, live SRT subtitles `C`, `?present&autoplay=1`), spatial-first interactive widgets (`data-stepper`, `data-compare`, `data-quiz-item`, `data-term` popovers, `[data-step]` reveals, `[data-transition]` / `[data-anim]`, animated `.svg-flow`), and data & story widgets (`data-drawer` detail panels, `data-views` chart view tabs, `data-count` count-ups, `data-sim` lever simulators, `data-ba` before/after handles, world/Korea map bubbles from `templates/maps/`, `data-reveal` / `data-draw` / `data-pop` / `data-ken` entry motion tuned by `--m-*` motion tokens).
+  - **Static / Export Mode (default page, Print/PDF, `html-ppt`)**: Zero-overlap `section.slide` elements, hex-only `:root` tokens, decomposable inline SVG vectors → converts cleanly to **native editable PowerPoint shapes & text** via `html-ppt` (and optional `--template master.pptx`).
 
-| # | Style | Stack | Starter | PowerPoint result (html-ppt, 2026-10-22) |
+---
+
+## Route Selection (`references/workflows-parity.md`)
+
+| Request | Route / Profile | Key Scripts & References |
+| --- | --- | --- |
+| New deck from topic, notes, PDF/DOCX/XLSX/PPTX/URL/CSV | **Generate — Default** (or **Quick** when `quick`/`빠르게` requested) | `source_to_md.py` → `deck-ops.mjs init` → `confirm-ui.mjs` → `check-starter.mjs` → `slide-editor.mjs` |
+| Existing `.pptx` + "예쁘게/디자인 개선 (내용·장수 1:1 유지)" | **Profile: Beautify PPTX** | `beautify_identity.py` + `source_to_md.py` → 1:1 verbatim HTML redesign → `html-ppt` |
+| Slide images / screenshots / PDF pages → editable slides | **Profile: Image-to-Deck** | Vision + `image_ocr.py` + `image_gen.py --reference-image` → layered editable HTML → `html-ppt` |
+| Reusable Brand / Style / Layout / Deck template | **Route: Create / Apply Template** | `deck-ops.mjs template create|list|apply` + `confirm-ui.mjs` + `--template master.pptx` |
+| Edit existing HTML deck / swap theme or font / add narration or video | **Route: Edit / Enhance Deck** | `slide-editor.mjs`, `deck-ops.mjs update-tokens`, `narrate-deck.mjs` (delegating byte-for-byte binary `.pptx` preservation to `ppt-master/workflows/edit-native-pptx.md`) |
+
+---
+
+## Stacks
+
+| # | Stack | Libraries | Starter | Best For |
 | --- | --- | --- | --- | --- |
-| 1 | Standard | HTML + Tailwind + Lucide icons | `styles/01-standard/index.html` | 5 slides, 26 text boxes, 34 shapes, 0 pictures. Icons become shapes; colours and icons verified in the PowerPoint render. |
-| 2 | Data Story | HTML + Tailwind + ECharts (SVG renderer) + tables | `styles/02-data-story/index.html` | 5 slides, 40 text boxes, 25 shapes, 0 pictures. The chart (two bars) is native shapes and text; its labels sit about 10px higher than in the browser. |
-| 3 | Developer | HTML + Tailwind + code blocks + Mermaid (SVG, labels as text) | `styles/03-developer/index.html` | 5 slides, 19 text boxes, 5 shapes, 1 vector SVG. The code block is native text; the flow diagram is one vector image (Mermaid draws arrowheads as markers). |
-| 4 | Document | Marp + custom CSS + Mermaid | `styles/04-document/deck.md` | Not converted by html-ppt (Marp's markup is not the html-ppt slide format). Marp's own editable PPTX needs LibreOffice, which was not available, so it is not verified. Use styles 1–3 when the deck must become PowerPoint. |
+| 1 | Standard | HTML + Tailwind + Lucide + Decomposable Inline SVG | `styles/01-standard/index.html` | Default: business talks, teaching, pitches, custom infographics |
+| 2 | Data Story | HTML + Tailwind + ECharts (SVG) + Tables | `styles/02-data-story/index.html` | Reports & persuasion with ≥ 2 charts or interactive data |
+| 3 | Developer | HTML + Tailwind + Code blocks + Mermaid (SVG) | `styles/03-developer/index.html` | Code-heavy technical talks & architecture walkthroughs |
+| 4 | Document | Marp + custom CSS + Mermaid | `styles/04-document/deck.md` | Markdown-first shareable docs (not converted by `html-ppt`) |
 
-The Executive preset is style 1 with KPI cards and inline SVG figures (guide section 4.2); there is no separate starter. Reveal.js, Slidev and GSAP are not used: their slides are not in the html-ppt format, so the converter cannot read them.
+---
 
-## Choosing a style
+## Default Full Studio Workflow
 
-Fill in the content profile in `references/analysis-rubric.md`, then apply these rules in order; the first match wins:
+1. **Source Intake & Init**:
+   - Convert documents/URLs via `python skills/ppt-master/scripts/source_to_md.py <src> -o <project_dir>/sources` (or host document reader); for topic-only inputs, gather verified facts into `sources/research.md`.
+   - Initialize workspace and canvas (`ppt169`, `ppt43`, `banner`, `moments`, `xiaohongshu`, `story`, `a4`, `wechat`, or `WxH`):
+     ```bash
+     node <skill>/scripts/deck-ops.mjs init <project_dir> --format ppt169
+     ```
+2. **Propose & Confirm UI (`⛔ BLOCKING` in Default mode; skipped in explicit Quick)**:
+   - Write `<project_dir>/confirm_ui/proposal.json` with contract, canvas format, visual strategy, production mechanics, **3 distinct live HTML visual directions** (from the 18 styles in `references/design-system.md`), and slide plan. `visual_strategy.interactions` takes ids from `presenter_pro, stepper, toggle, quiz, svg_motion, image_callout, popover, drawer, chart_views, count_up, simulator, before_after, map_bubbles, entry_motion, pptx_safe`; pre-check only those the content needs (numbers → `count_up`/`chart_views`; attached/explanatory images needing callouts → `image_callout`; a pricing or what-if story → `simulator`; long method notes → `drawer`), and name the widget per slide in each slide's `interactive` field.
+   - After confirmation, write `<project_dir>/design_blueprint.md` for the chosen direction (`references/design-system.md` §Style Blueprint) before authoring.
+   - Launch Confirm UI and wait for user submission:
+     ```bash
+     node <skill>/scripts/confirm-ui.mjs <project_dir>
+     node <skill>/scripts/confirm-ui.mjs <project_dir> --wait
+     node <skill>/scripts/confirm-ui.mjs <project_dir> --shutdown
+     ```
+3. **Visual Assets (Hybrid / Full-AI / SVG-Only / Annotated Images)**:
+   - Follow `references/html-craft-and-interactions.md` & `references/media-motion-video.md`: draw mechanisms/flows/comparisons as **decomposable inline `<svg>`**, and acquire hero/concept images via the host image tool or `python skills/ppt-master/scripts/image_gen.py --manifest <project_dir>/images/image_prompts.json`.
+   - When a slide carries a user-attached or explanatory image that benefits from term/explanation callouts, wrap it in the decomposable `.img-annot-stage` pattern (`references/html-craft-and-interactions.md` §2.C.3) with inline SVG shapes (`rect`/`ellipse`/`line`+`polygon` arrow/`circle` badge, no `<marker>` or `<filter>`) and high-contrast `.img-annot-caption` cards (`data-allow-overlap="true"`).
+4. **Author Offline-First Dual-Mode `deck.html`**:
+   - Start from the matched stack starter (`styles/01–03`). **Zero-CDN offline-first rule**: `01-standard` is natively 100% offline (pure CSS + inline `<svg>` icons + offline-safe Korean font stack `"Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Segoe UI", sans-serif`, zero remote scripts). If a deck uses Tailwind CDN, Lucide CDN, Mermaid, or local `images/*`, run the offline bundler right after authoring so the delivered deck works as a **single portable offline file** with zero internet requests. Bundle into `exports/`, never in place: `deck.html` stays the small editable source (images by path, no inlined fonts), which keeps every later read and edit cheap:
+     ```bash
+     node <skill>/scripts/bundle-offline.mjs <project_dir>/deck.html <project_dir>/exports/<name>.offline.html [--embed-font]
+     ```
+     `--embed-font` embeds a Pretendard subset of only the deck's characters, so the deck looks the same on PCs without the font (needs Python `fonttools` + `brotli`; downloads the OFL font once unless a local font file follows the flag).
+   - Data & story widgets and the character budget table live in `references/html-craft-and-interactions.md` §3; all three HTML starters (`01-standard`, `02-data-story`, `03-developer`) carry the identical `ppt-widgets` blocks.
+   - Set `--slide-w`, `--slide-h`, `@page`, and `:root` hex tokens from `confirm_ui/result.json` (or applied template).
+   - Author zero-overlap, asymmetric, high-craft slides with instant-click spatial-first interactive widgets, 1-click `▶ 발표 모드 (P)` launcher, optional `[data-transition]` / `[data-anim]` motion, and `<aside class="notes">` on every slide. Decorative pieces that overlap on purpose (stacked tree tiers, ornaments on a tree) are allowed only when each piece carries `data-allow-overlap="true"`; the checker skips those pieces and still flags any other overlap.
+5. **Automated Offline Quality Check & Visual Review**:
+   - Run the checker with **`--offline`** (blocks ALL `http://` and `https://` requests to prove true offline self-sufficiency, while verifying any canvas size, zero text/sibling-block overlap, overflow, clipping, WCAG 4.5:1 contrast, safe area, hex-only PPTX colors, widget wiring and simulator formulas, and that `?present` fits 1366×768 / 1920×1080 / 2560×1440 — override with `--viewports WxH,…`; screenshots `present-WxH.png`):
+     ```bash
+     node <skill>/scripts/check-starter.mjs <project_dir>/exports/<name>.offline.html <project_dir>/check --slides N --offline
+     ```
+     (Check `deck.html` itself without `--offline` while iterating; run the `--offline` check on the bundled file.)
+   - Inspect every rendered screenshot in `<project_dir>/check/` against `references/visual-review.md` and fix any hard or obvious visual issues.
+6. **Live Visual Slide Editor** (launch it after every Default build, unasked, and give the user its URL):
+   - Launch the editor for live inspection, `?present` testing, direct edits (text/style/tokens/transitions/notes), and AI annotations:
+     ```bash
+     node <skill>/scripts/slide-editor.mjs <project_dir>/deck.html
+     ```
+   - Then follow **Revising a Deck** below for every later change.
+7. **Optional Narration Audio, Subtitles, MP4 Video & Native PPTX Export**:
+   - **Narration + SRT + Auto-Play Web Deck (+ optional MP4 Video)**:
+     ```bash
+     node <skill>/scripts/narrate-deck.mjs <project_dir>/deck.html --voice ko-KR-SunHiNeural --rate +0% [--video deck.mp4]
+     ```
+   - **Native Editable `.pptx` + PowerPoint Parity Verification (`html-ppt`)**:
+     ```bash
+     node <html-ppt>/scripts/build_pptx.mjs <project_dir>/deck.html <project_dir>/deck.pptx [--size WxH] [--template master.pptx] --hard-wrap
+     powershell -File <html-ppt>/scripts/render_pptx.ps1 <project_dir>/deck.pptx <project_dir>/renders/
+     node <html-ppt>/scripts/preview.mjs <project_dir>/deck.html <project_dir>/preview/
+     node <html-ppt>/scripts/compare_pages.mjs <project_dir>/preview/ <project_dir>/renders/ <project_dir>/diff/ --flag 2 --blur 2
+     ```
+     (If `complete_font` fails with `Table lookupListTable too big`, add `--no-complete-font`.)
 
-1. **Interactive data** (hover, drill-down or live updates needed, or two or more charts) for a **report** or **persuade** purpose → **2 Data Story**. This comes first, so a code-heavy deck that needs charts becomes style 2.
-2. **Code-heavy** (two or more code blocks longer than 8 lines, or a developer audience with a live walkthrough) → **3 Developer**.
-3. **Document** (purpose **share**, mostly text and tables, written in Markdown and read as a document) → **4 Document**. If the deck must become PowerPoint, use style 1, 2 or 3 instead.
-4. **Default** (business talk, mixed content, custom layout) → **1 Standard**.
+---
 
-If no signal is strong, choose **1** and say which rule matched.
+## Revising a Deck (edit in place, never regenerate)
 
-Blends (at most two per deck): **1 + ECharts (from 2)** when one chart needs hover detail and the purpose is not report or persuade; **1 or 2 + Mermaid (from 3)** when a flow is simpler as text. Do not blend **3** with **4**, and do not blend **3** with ECharts (use **2**). No animation library is blended in. A new style is allowed only when none of the four fits; it still follows the rules below.
+Once `deck.html` exists, every change — editor notes, chat requests, fixes after a check — is a surgical edit of only the affected element. Regenerating the deck (or re-running a generator script) spends the whole deck's tokens again and erases direct edits the user saved in the editor.
 
-## Workflow
+1. **Editor notes** ("주석 반영해줘"): list them with their exact source locations:
+   ```bash
+   node <skill>/scripts/annotations.mjs <project_dir>/deck.html
+   ```
+   Each note prints its request, the slide, the target element's line range and its source text (`data:` URIs elided). Read only that line range, apply the change with a targeted edit, then mark it applied:
+   ```bash
+   node <skill>/scripts/annotations.mjs <project_dir>/deck.html --done <id,id>
+   ```
+   If a note's element no longer resolves, locate it by the pinned text the script prints; never fall back to rewriting the slide.
+2. **Chat requests**: find the element with a text search (`grep -n`) on `deck.html`, read the surrounding lines only, edit them. A request that changes one slide touches only that `section.slide`.
+3. **Direct edits made in the editor** are already saved surgically by the editor. Never overwrite `deck.html` with an earlier or regenerated copy afterwards.
+4. **After the edit**: re-run `check-starter.mjs` and look at the touched slides' screenshots only; if deliverables exist, re-run `bundle-offline.mjs` into `exports/` and the PPTX commands. These are scripts and cost no model tokens.
 
-1. **Brief**: topic, audience, purpose, slide count, language, and any style the user named. A named style is used as `rule: user choice`; the blend limits still apply.
-2. **Analyze**: the content profile, and the story structure (guide section 20: opening, context, problem, insight, evidence, solution, impact, next step, closing).
-3. **Choose** the style (above).
-4. **Write**: copy the starter, rewrite the source text into slide messages (guide section 19), keep one message per slide, and fill in the style profile. Map each slide to a structure from guide section 12 (title, section divider, title + content, two column, three column, KPI, comparison, timeline, process, chart, diagram, full image).
-5. **Check**: `node scripts/check-starter.mjs <deck.html> <out> --slides N` (Marp: `--mode sections`). Read the screenshots.
-6. **Convert** (html-ppt skill, path shown as `<html-ppt>`):
-   `node <html-ppt>/scripts/build_pptx.mjs deck.html out.pptx --hard-wrap`
-   `powershell -File <html-ppt>/scripts/render_pptx.ps1 out.pptx renders/`
-   The converter's summary does not report lost colours. Open the PNGs in `renders/` and check every slide by eye: colours and icons, text clipped by its card, mid-word or awkward line breaks, labels at the edge, and whether chart and table text is still readable. `--hard-wrap` makes the line breaks match the browser (without it, PowerPoint breaks Korean mid-word).
-7. **Report**: the style and rule, the check result, the conversion counts, the render check, and what did not convert.
+---
 
-## Authoring rules for PowerPoint conversion
-
-These come from the html-ppt contract and from the conversions above.
-
-- **Slides**: each slide is `<section class="slide">` at exactly 1280×720 px, stacked in the page. Speaker notes go in `<aside class="notes">` (the converter reads them into the PowerPoint notes; that code path is not checked in PowerPoint).
-- **Colours: hex, rgb() or rgba().** Tailwind v4 palette classes (`bg-sky-300`, `text-slate-500`) compute to `oklch()`, which the converter cannot read: the backgrounds, bars and icons disappear, and the summary still looks normal. Write `bg-[#7dd3fc]` or `style="color: #555555"` instead. The checker fails any `oklch`, `oklab`, `lab`, `lch`, `color()` or `color-mix()` colour in text, backgrounds, borders, shadows, outlines and pseudo-elements.
-- **Backgrounds**: white is the default. A dark theme is allowed when every text box has at least 4.5:1 contrast with the colour it sits on (checked). A gradient or image background is noted, because the converter may draw it as a picture.
-- **Sizes**: body text at least 24px (18pt); captions and labels at least 16px (12pt; the checker's floor, and 16–23px is noted); titles 48–72px. Keep content inside the 5% safe area (64px at the sides, 36px at the top and bottom; the starters use 96px and 64px).
-- **Layout**: flex, grid and tables convert from their rendered geometry. Keep boxes square where the browser shows square corners: the converter kept rounded bottom corners on a bar that was rounded only at the top.
-- **Icons**: Lucide is loaded at run time and converted to shapes (verified).
-- **Charts**: ECharts with `renderer: 'svg'` and `animation: false` converts to shapes and text (verified). Charts built from `div` bars also convert (verified).
-- **Tables**: native `<table>` converts to text boxes and rules (verified).
-- **Code**: `<pre>` text with coloured spans converts as text lines (verified); use a monospace font such as Consolas.
-- **Diagrams**: Mermaid with `htmlLabels: false` and `themeVariables.fontSize: '24px'` draws labels as SVG text; the whole diagram becomes one vector image (not editable shapes).
-- **Fonts**: Pretendard is loaded with `@font-face` from the jsdelivr CDN (OFL); the converter embeds it (verified: regular and bold; the SemiBold 600 face that some labels use is not checked). Other `@font-face` fonts are embedded when their licence allows.
-- **Animation**: none. The optional presenter (`?present`) shows one slide at a time with arrow keys; the converter reads the default stacked page, so the presenter does not change the export.
-- **Avoid**: web UI (navigation bars, dropdowns, modals, hover-only information), GSAP and other motion libraries, 3D, parallax, blend modes, backdrop filters, clip paths and masks on content, and text used as pictures.
-
-## Verified conversion (2026-10-22)
-
-Each starter was converted with `build_pptx.mjs --hard-wrap` and rendered with `render_pptx.ps1`. The renders were checked for colours and icons (for example, the 01 bars keep their blue ramp, and the 03 card text keeps its accent colour). Earlier runs with Tailwind v4 palette classes showed the cards, bars and icons missing from the render, with the summary unchanged.
-
-## Check script
-
-`scripts/check-starter.mjs` renders each slide in headless Chromium and applies the guide's measurable rules (section 23):
-
-- 16:9 canvas (aspect ratio within 1%; the pixel size is not tested);
-- background contrast: every text box has at least 4.5:1 against the colour it sits on; a gradient or image background is noted;
-- text inside the 5% safe area;
-- no overlapping text boxes (an overlap above 20% of the smaller box fails; HTML text only, not chart or SVG text);
-- text at least 16px (16–23px is noted; body text at 24px is checked by eye);
-- text clipped inside a box that hides its overflow;
-- no colours the converter cannot read (oklch and related);
-- overflow outside the slide;
-- console errors, page errors and failed requests;
-- slide count (`--slides N`);
-- the presenter, when the deck has one: `?present` shows one slide, and ArrowRight steps through slides (a deck without `?present` is noted, not failed);
-- multi-column text (`column-count`) is noted: the converter splits it into boxes, so the column breaks must be checked in the render.
-
-It cannot check the other items of section 23 (images, chart legibility, story and content quality, line breaks and clipping as they appear in PowerPoint, the PowerPoint render itself); check those on the screenshots and the render.
+## Command Quick Reference
 
 ```bash
-node scripts/check-starter.mjs styles/01-standard/index.html out/01 --slides 5
-node scripts/check-starter.mjs styles/04-document/dist/deck.html out/04 --mode sections --slides 5
+node <skill>/scripts/deck-ops.mjs init <project_dir> --format <ppt169|ppt43|banner|moments|xiaohongshu|story|a4|wechat|WxH>
+node <skill>/scripts/deck-ops.mjs update-tokens <deck.html> --set --primary=#14335c --font "Pretendard"
+node <skill>/scripts/deck-ops.mjs extract-notes <deck.html>
+node <skill>/scripts/deck-ops.mjs template create <id> --kind <brand|style|layout|deck> --from <deck.html>
+node <skill>/scripts/deck-ops.mjs template list
+node <skill>/scripts/deck-ops.mjs template apply <id> <deck.html>
+node <skill>/scripts/confirm-ui.mjs <project_dir>              # --wait | --shutdown
+node <skill>/scripts/slide-editor.mjs <project_dir>/deck.html  # --shutdown
+node <skill>/scripts/bundle-offline.mjs <project_dir>/deck.html <project_dir>/exports/<name>.offline.html [--no-inline-images] [--embed-font [file-or-url]]
+node <skill>/scripts/annotations.mjs <project_dir>/deck.html [--done id,id]   # editor notes → exact line ranges to edit
+node <skill>/scripts/check-starter.mjs <deck.html> <outDir> --slides N [--size WxH] [--offline] [--viewports WxH,WxH]
+node <skill>/scripts/narrate-deck.mjs <deck.html> --voice ko-KR-SunHiNeural [--video out.mp4]
 ```
 
-Setup, once per machine: `cd scripts && npm install && npx playwright install chromium`, and for style 4 also `cd styles/04-document && npm install`. The checker needs the CDNs for Tailwind, Lucide, ECharts, Mermaid and Pretendard.
+## Reference Map
 
-## Guide checklist (section 23)
-
-- **Slide**: 16:9 and background contrast (checked); content inside the safe area (checked); no overlaps (checked).
-- **Content**: a clear title and one message per slide, with no long paragraphs (manual).
-- **Typography**: body at least 24px (checked for text below 16px; 24px is manual); one font family (Pretendard).
-- **Images**: PNG, JPEG or SVG with `object-fit` (no images in the starters; manual when used).
-- **Charts**: legend and numbers readable, not overly complex (manual; the starters use one series).
-- **Conversion**: no animation needed for meaning (by design; the checker does not test motion); HTML renders as static slides; nothing lost in the PowerPoint render (manual, using the render).
-
-Other guide sections the skill follows: 1 and 24 (defaults: 16:9, white, animation off), 4 (presets, mapped above), 5 (avoided stacks), 6 (animation policy), 7 and 8 (fixed canvas and safe area), 9 (one message), 10 (fonts), 11 (sizes), 12 (structures), 13 (charts: bar, line, donut, etc., simple and without 3D), 14 (tables: header emphasis, few rows and columns), 15 (images), 16 (colours: #111111 text, #555555 secondary, one accent hue), 17 (default theme: style 1), 18 (web UI avoided), 19 (rewrite, do not copy), 20 (story structure), 21 (simplest stack first), 22 (conversion first), 25 (final test: could this be used as is in a business talk after conversion?).
-
-## Style profile
-
-Every deck starts with a comment that records the choice:
-
-```html
-<!-- style-profile
-purpose: persuade
-audience: executives, live talk
-primary: 1 Standard (HTML + Tailwind + Lucide)
-blend: none
-rule: 4 (default); no chart or code
--->
-```
-
-In Markdown decks (style 4), put the same lines as YAML comments (`# key: value`) in the frontmatter.
-
-## Pinned versions
-
-- CDN (exact, checked with HTTP 200): Tailwind `@tailwindcss/browser` 4.1.11, Lucide 0.460.0, ECharts 5.5.1, Mermaid 11.17.2, Pretendard 1.3.9 (woff2).
-- npm (exact, at least two weeks old): `playwright` 1.64.0 (in `scripts/`), `@marp-team/marp-cli` 4.5.1 (in `styles/04-document/`).
-- When a pin changes, re-run the check on every starter and the conversion with the render check.
-
-## Files
-
-- `styles/01-standard/index.html`, `styles/02-data-story/index.html`, `styles/03-developer/index.html`: html-ppt format, one file each (CDN libraries, presenter included).
-- `styles/04-document/`: `deck.md`, `theme.css`, `package.json`, `scripts/inject-mermaid.mjs` (build: `npm run build` → `dist/deck.html`).
-- `scripts/check-starter.mjs`, `scripts/package.json`: the checker and its Playwright dependency.
-- `references/analysis-rubric.md`: the content profile and the decision rules.
-- `references/ppt-conversion-guide.md`: the full guide, copied unchanged from the project root, with a header on how this skill applies it.
-
-## Not verified
-
-- Conversion of style 4 to PowerPoint (needs LibreOffice for Marp's editable export).
-- Conversion on a machine without the `html-ppt` skill (the converter is a separate skill).
-- Mermaid diagrams are vector images, not editable shapes (the arrowheads are markers).
-- Line breaks and clipping in PowerPoint: checked by eye on the renders only; the checker measures the HTML.
-- The speaker-note export and the fonts on a machine where Pretendard is not embedded.
+- `references/workflows-parity.md` — Routing, Multi-Source Intake, Topic Research, Beautify PPTX, Image-to-Deck, Templates, Edit Existing Deck.
+- `references/design-system.md` — All 8 Canvas Formats (+ custom `WxH`), 5 Communication Modes, All 18 Visual Styles, `:root` Tokens, Typography.
+- `references/html-craft-and-interactions.md` — Editorial layout craft, boundary ladder, decomposable inline SVG, non-overlapping interactive widgets, Pro Presenter.
+- `references/media-motion-video.md` — Hybrid/Full-AI images (20 styles), per-slide transitions & object animations, TTS narration/SRT, MP4 video, KaTeX math, chart verification.
+- `references/deck-planning.md` — Communication contract, reading mode, slide plan, rhythm, facts.
+- `references/visual-review.md` — Hard and soft visual inspection rules.
+- `references/analysis-rubric.md` — Stack selection rules.
+- `references/ppt-conversion-guide.md` — Reference conversion rules.
+- `templates/maps/` — offline world (`world.svg`) and South Korea (`korea.svg`) base maps for bubble maps (Natural Earth via world-atlas).
