@@ -105,6 +105,29 @@ function stripTags(html) {
     .trim();
 }
 
+function resolveTemplateRoot(entry) {
+  const kindDirMap = { brand: 'brands', style: 'styles', layout: 'layouts', deck: 'decks' };
+  if (entry?.root) {
+    if (path.isAbsolute(entry.root) && fs.existsSync(entry.root)) return entry.root;
+    const rel = path.resolve(TEMPLATE_ROOT, entry.root);
+    if (fs.existsSync(rel)) return rel;
+  }
+  return path.join(TEMPLATE_ROOT, kindDirMap[entry?.kind] || 'decks', entry?.id || '');
+}
+
+function copyAssetsDir(srcDir, dstDir) {
+  if (!fs.existsSync(srcDir)) return [];
+  fs.mkdirSync(dstDir, { recursive: true });
+  const copied = [];
+  for (const ent of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    if (ent.isFile()) {
+      fs.copyFileSync(path.join(srcDir, ent.name), path.join(dstDir, ent.name));
+      copied.push(ent.name);
+    }
+  }
+  return copied;
+}
+
 function loadTemplateIndex() {
   const kinds = ['brands', 'styles', 'layouts', 'decks'];
   const all = [];
@@ -113,7 +136,7 @@ function loadTemplateIndex() {
     if (!fs.existsSync(idxPath)) continue;
     try {
       const items = JSON.parse(fs.readFileSync(idxPath, 'utf8'));
-      if (Array.isArray(items)) all.push(...items);
+      if (Array.isArray(items)) all.push(...items.map((it) => ({ ...it, _dir: dirName, _idxPath: idxPath })));
     } catch { /* ignore */ }
   }
   return all;
@@ -255,11 +278,69 @@ if (cmd === 'template') {
     if (fs.existsSync(idxPath)) {
       try { index = JSON.parse(fs.readFileSync(idxPath, 'utf8')); } catch { index = []; }
     }
-    const entry = { id, kind, title, description: spec.description, canvas, tokens, root: wsDir };
+    const entry = { id, kind, title, description: spec.description, canvas, tokens, root: `${dirName}/${id}` };
     index = index.filter((x) => x.id !== id);
     index.push(entry);
     fs.writeFileSync(idxPath, JSON.stringify(index, null, 2), 'utf8');
     console.log(JSON.stringify({ ok: true, workspace: wsDir, entry }, null, 2));
+    process.exit(0);
+  }
+
+  if (sub === 'inspect') {
+    const id = args[2];
+    const kind = getOpt(args, '--kind', null);
+    if (!id) { console.error('Usage: node deck-ops.mjs template inspect <id> [--kind brand|style|layout|deck]'); process.exit(2); }
+    const hit = loadTemplateIndex().find((x) => x.id === id && (!kind || x.kind === kind));
+    if (!hit) { console.error(`Template "${id}" not found in ${TEMPLATE_ROOT}`); process.exit(1); }
+    const wsDir = resolveTemplateRoot(hit);
+    const spec = JSON.parse(fs.readFileSync(path.join(wsDir, 'templates', 'template.json'), 'utf8'));
+    const assetsDir = path.join(wsDir, 'assets');
+    const assets = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : [];
+    const guidePath = path.join(wsDir, 'templates', 'style_guide.md');
+    console.log(JSON.stringify({ ok: true, workspace: wsDir, spec, assets, style_guide: fs.existsSync(guidePath) ? guidePath : null }, null, 2));
+    process.exit(0);
+  }
+
+  if (sub === 'scaffold') {
+    const id = args[2];
+    const projectTarget = args[3];
+    const kind = getOpt(args, '--kind', null);
+    if (!id || !projectTarget) { console.error('Usage: node deck-ops.mjs template scaffold <id> <projectDir> [--kind brand|style|layout|deck]'); process.exit(2); }
+    const hit = loadTemplateIndex().find((x) => x.id === id && (!kind || x.kind === kind));
+    if (!hit) { console.error(`Template "${id}" not found in ${TEMPLATE_ROOT}`); process.exit(1); }
+    const wsDir = resolveTemplateRoot(hit);
+    const spec = JSON.parse(fs.readFileSync(path.join(wsDir, 'templates', 'template.json'), 'utf8'));
+    const projectDir = path.resolve(projectTarget);
+    for (const d of ['sources', 'images', 'notes', 'audio', 'confirm_ui', 'live_editor', 'exports']) {
+      fs.mkdirSync(path.join(projectDir, d), { recursive: true });
+    }
+    const assetsCopied = copyAssetsDir(path.join(wsDir, 'assets'), path.join(projectDir, 'assets'));
+    const cssPath = path.join(wsDir, 'templates', 'theme.css');
+    const protoPath = path.join(wsDir, 'templates', 'prototypes.html');
+    const css = fs.existsSync(cssPath) ? fs.readFileSync(cssPath, 'utf8') : `:root { ${Object.entries(spec.tokens || {}).map(([k, v]) => `${k}: ${v};`).join(' ')} }`;
+    const protos = fs.existsSync(protoPath) ? fs.readFileSync(protoPath, 'utf8') : '<section class="slide" data-rhythm="anchor"><h1>새 슬라이드</h1></section>';
+    const presentJs = `(function(){var s=[].slice.call(document.querySelectorAll('section.slide')),i=0;function f(){if(!document.body.classList.contains('present'))return;var w=${spec.canvas?.w || 1280},h=${spec.canvas?.h || 720};document.documentElement.style.setProperty('--fit',String(Math.min(innerWidth/w,innerHeight/h)));}function sh(n){i=Math.max(0,Math.min(s.length-1,n));s.forEach(function(e,k){e.classList.toggle('current',k===i);});}if(location.search.indexOf('present')>=0){document.body.classList.add('present');f();sh(0);}addEventListener('resize',f);addEventListener('keydown',function(e){if(!document.body.classList.contains('present')){if(e.key==='p'||e.key==='P'){document.body.classList.add('present');f();sh(i);}return;}if(e.key==='ArrowRight'||e.key===' ')sh(i+1);else if(e.key==='ArrowLeft')sh(i-1);else if(e.key==='Escape'){document.body.classList.remove('present');s.forEach(function(el){el.classList.remove('current');});}});})();`;
+    const html = `<!doctype html>\n<html lang="ko">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n<title>${spec.title || spec.id}</title>\n<!-- style-profile\ntemplate: ${spec.id}\nsource_type: ${spec.source_type || 'html'}\ncanvas: ${spec.canvas?.w || 1280}x${spec.canvas?.h || 720}\n-->\n<style>\n${css}\n</style>\n</head>\n<body>\n${protos}\n<script>\n${presentJs}\n</script>\n</body>\n</html>\n`;
+    const deckPath = path.join(projectDir, 'deck.html');
+    fs.writeFileSync(deckPath, html, 'utf8');
+    fs.writeFileSync(path.join(projectDir, 'project.json'), JSON.stringify({ schema_version: 1, created_at: new Date().toISOString(), project_name: path.basename(projectDir), template_id: spec.id, canvas: spec.canvas }, null, 2), 'utf8');
+    const guidePath = path.join(wsDir, 'templates', 'style_guide.md');
+    console.log(JSON.stringify({ ok: true, template: spec.id, deckPath, styleGuidePath: fs.existsSync(guidePath) ? guidePath : null, assetsCopied }, null, 2));
+    process.exit(0);
+  }
+
+  if (sub === 'delete') {
+    const id = args[2];
+    const kind = getOpt(args, '--kind', null);
+    if (!id) { console.error('Usage: node deck-ops.mjs template delete <id> [--kind brand|style|layout|deck]'); process.exit(2); }
+    const hit = loadTemplateIndex().find((x) => x.id === id && (!kind || x.kind === kind));
+    if (!hit) { console.error(`Template "${id}" not found in ${TEMPLATE_ROOT}`); process.exit(1); }
+    const wsDir = resolveTemplateRoot(hit);
+    if (fs.existsSync(wsDir)) fs.rmSync(wsDir, { recursive: true, force: true });
+    const rawIdx = JSON.parse(fs.readFileSync(hit._idxPath, 'utf8'));
+    const nextIdx = rawIdx.filter((x) => x.id !== id);
+    fs.writeFileSync(hit._idxPath, JSON.stringify(nextIdx, null, 2), 'utf8');
+    console.log(JSON.stringify({ ok: true, deleted: id, removedDir: wsDir }, null, 2));
     process.exit(0);
   }
 
@@ -274,13 +355,18 @@ if (cmd === 'template') {
     const all = loadTemplateIndex();
     const hit = all.find((x) => x.id === id && (!kind || x.kind === kind));
     if (!hit) { console.error(`Template "${id}" not found in ${TEMPLATE_ROOT}`); process.exit(1); }
-    const spec = JSON.parse(fs.readFileSync(path.join(hit.root, 'templates', 'template.json'), 'utf8'));
+    const wsDir = resolveTemplateRoot(hit);
+    const spec = JSON.parse(fs.readFileSync(path.join(wsDir, 'templates', 'template.json'), 'utf8'));
     let html = fs.readFileSync(deckPath, 'utf8');
     if (spec.tokens && Object.keys(spec.tokens).length > 0) {
       html = patchRootTokens(html, spec.tokens);
     }
+    if (spec.fonts?.body) {
+      html = html.replace(/(body\s*\{[\s\S]*?font-family\s*:\s*)([^;]+)/, `$1"${spec.fonts.body}", "Malgun Gothic", sans-serif`);
+    }
+    const assetsCopied = copyAssetsDir(path.join(wsDir, 'assets'), path.join(path.dirname(deckPath), 'assets'));
     fs.writeFileSync(deckPath, html, 'utf8');
-    console.log(JSON.stringify({ ok: true, applied: hit.id, kind: hit.kind, deckPath, tokens: spec.tokens }, null, 2));
+    console.log(JSON.stringify({ ok: true, applied: hit.id, kind: hit.kind, deckPath, tokens: spec.tokens, assetsCopied }, null, 2));
     process.exit(0);
   }
 }

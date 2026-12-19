@@ -74,7 +74,14 @@ Use when the user supplies screenshots, flattened slides, contact sheets, or PDF
 
 `ppt-style-html` maintains a reusable local template library under `<skill>/templates/local/{brands,styles,layouts,decks}/` AND supports native PowerPoint slide masters (`--template master.pptx`):
 
-- **Create a template** from a crafted HTML deck (or from a PPTX/brand brief converted into a reference `deck.html`):
+- **Learn directly from company `.pptx` or slide images (`.png`/`.jpg`/`.webp`, zero-dependency offline)** — see `references/template-learning.md`:
+  ```bash
+  node <skill>/scripts/learn-template.mjs pptx <company-id> <a.pptx> [b.pptx ...] --title "<title>"
+  node <skill>/scripts/learn-template.mjs image <company-id> <slide1.png> [slide2.jpg ...] --title "<title>" [--logo <logo.png>]
+  node <skill>/scripts/learn-template.mjs finalize <company-id> [--spec <refined.json>]
+  node <skill>/scripts/deck-ops.mjs template scaffold <company-id> <projectDir>
+  ```
+- **Create a template** from a crafted HTML deck:
   ```bash
   node <skill>/scripts/deck-ops.mjs template create <id> --kind brand|style|layout|deck --from <deck.html> --title "<title>" --desc "<summary>"
   ```

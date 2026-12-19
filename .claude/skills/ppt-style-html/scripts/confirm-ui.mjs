@@ -358,6 +358,7 @@ const renderUiHtml = () => `<!doctype html>
           <select id="c-template"><option value="">자유 디자인 (선택 시안 적용)</option></select>
           <input type="text" id="c-pptx-master" placeholder="선택: PowerPoint 마스터(.pptx) 경로">
         </div>
+        <div id="tpl-applied-badge" style="display:none;margin-top:6px;padding:5px 10px;border-radius:8px;background:rgba(34,197,94,0.14);border:1px solid rgba(34,197,94,0.4);color:#86efac;font-size:12px;font-weight:700"></div>
       </div>
     </div>
     <div class="grid-2" style="margin-top:14px">
@@ -816,16 +817,49 @@ function renderMechanics() {
   });
 }
 
+function updateTemplateBadge() {
+  const badge = document.getElementById('tpl-applied-badge');
+  if (!badge) return;
+  const val = document.getElementById('c-template').value;
+  if (!val) { badge.style.display = 'none'; badge.textContent = ''; return; }
+  const tpl = localTemplates.find((t) => (t.kind + ':' + t.id) === val);
+  if (tpl) {
+    badge.style.display = 'block';
+    badge.textContent = '회사 양식 적용됨: ' + (tpl.title || tpl.id) + ' (' + (tpl.source_type || 'html').toUpperCase() + ' · 로고·헤더·토큰 고정)';
+  } else {
+    badge.style.display = 'none';
+  }
+}
+
 function renderTemplatesDropdown() {
   const sel = document.getElementById('c-template');
   sel.innerHTML = '<option value="">자유 디자인 (선택 시안 적용)</option>';
   localTemplates.forEach((t) => {
     const opt = document.createElement('option');
     opt.value = t.kind + ':' + t.id;
-    opt.textContent = '[' + t.kind + '] ' + (t.title || t.id) + ' (' + (t.canvas?.w || 1280) + 'x' + (t.canvas?.h || 720) + ')';
+    const tag = t.source_type ? ' · ' + String(t.source_type).toUpperCase() : '';
+    opt.textContent = '[' + t.kind + tag + '] ' + (t.title || t.id) + ' (' + (t.canvas?.w || 1280) + 'x' + (t.canvas?.h || 720) + ')';
     sel.appendChild(opt);
   });
   sel.value = state.template_id || '';
+  updateTemplateBadge();
+  sel.onchange = () => {
+    state.template_id = sel.value;
+    updateTemplateBadge();
+    if (!sel.value) return;
+    const tpl = localTemplates.find((t) => (t.kind + ':' + t.id) === sel.value);
+    const chosen = state.directions.find((d) => d.id === state.selected_direction_id) || state.directions[0];
+    if (tpl?.tokens && chosen) {
+      chosen.tokens = chosen.tokens || {};
+      const map = { '--bg': 'bg', '--surface': 'surface', '--primary': 'primary', '--primary-soft': 'primary_soft', '--accent': 'accent', '--accent-2': 'accent_2', '--text': 'text', '--muted': 'muted', '--divider': 'divider' };
+      Object.entries(tpl.tokens).forEach(([k, v]) => {
+        const nk = map[k] || k.replace(/^--/, '').replace(/-/g, '_');
+        if (typeof v === 'string' && v.startsWith('#')) chosen.tokens[nk] = v;
+      });
+      renderDirections();
+      renderTokens();
+    }
+  };
 }
 
 function syncContractInputs() {
@@ -857,12 +891,14 @@ function collectState() {
   state.visual_strategy.image_mode = document.getElementById('c-image-mode').value;
   state.user_notes = document.getElementById('c-notes').value.trim();
   const chosen = state.directions.find((d) => d.id === state.selected_direction_id) || state.directions[0];
+  const tplMatch = state.template_id ? localTemplates.find((t) => (t.kind + ':' + t.id) === state.template_id) : null;
   return {
     confirmed: true,
     confirmed_at: new Date().toISOString(),
     title: state.title,
     canvas_format: state.canvas_format,
     template_id: state.template_id || null,
+    template_tokens: tplMatch?.tokens || null,
     pptx_master: state.pptx_master || null,
     stack: state.stack,
     contract: state.contract,

@@ -34,7 +34,7 @@ Every capability available in `ppt-master` — **Generate (Default / Quick), Bea
 | New deck from topic, notes, PDF/DOCX/XLSX/PPTX/URL/CSV | **Generate — Default** (or **Quick** when `quick`/`빠르게` requested) | `source_to_md.py` → `deck-ops.mjs init` → `confirm-ui.mjs` → `check-starter.mjs` → `slide-editor.mjs` |
 | Existing `.pptx` + "예쁘게/디자인 개선 (내용·장수 1:1 유지)" | **Profile: Beautify PPTX** | `beautify_identity.py` + `source_to_md.py` → 1:1 verbatim HTML redesign → `html-ppt` |
 | Slide images / screenshots / PDF pages → editable slides | **Profile: Image-to-Deck** | Vision + `image_ocr.py` + `image_gen.py --reference-image` → layered editable HTML → `html-ppt` |
-| Reusable Brand / Style / Layout / Deck template | **Route: Create / Apply Template** | `deck-ops.mjs template create|list|apply` + `confirm-ui.mjs` + `--template master.pptx` |
+| Reusable Brand / Style / Layout / Deck template (or learn from company `.pptx` / slide images) | **Route: Create / Learn / Apply Template** | `learn-template.mjs pptx|image|finalize` + `deck-ops.mjs template list|inspect|scaffold|apply|delete` + `confirm-ui.mjs` + `--template master.pptx` |
 | Edit existing HTML deck / swap theme or font / add narration or video | **Route: Edit / Enhance Deck** | `slide-editor.mjs`, `deck-ops.mjs update-tokens`, `narrate-deck.mjs` (delegating byte-for-byte binary `.pptx` preservation to `ppt-master/workflows/edit-native-pptx.md`) |
 
 ---
@@ -133,9 +133,15 @@ Once `deck.html` exists, every change — editor notes, chat requests, fixes aft
 node <skill>/scripts/deck-ops.mjs init <project_dir> --format <ppt169|ppt43|banner|moments|xiaohongshu|story|a4|wechat|WxH>
 node <skill>/scripts/deck-ops.mjs update-tokens <deck.html> --set --primary=#14335c --font "Pretendard"
 node <skill>/scripts/deck-ops.mjs extract-notes <deck.html>
+node <skill>/scripts/learn-template.mjs pptx <id> <a.pptx> [b.pptx ...] [--title "..."] [--primary <a.pptx>]
+node <skill>/scripts/learn-template.mjs image <id> <img1> [img2 ...] [--title "..."] [--logo <logo.png>]
+node <skill>/scripts/learn-template.mjs finalize <id> [--spec <refined.json>]
 node <skill>/scripts/deck-ops.mjs template create <id> --kind <brand|style|layout|deck> --from <deck.html>
 node <skill>/scripts/deck-ops.mjs template list
+node <skill>/scripts/deck-ops.mjs template inspect <id>
+node <skill>/scripts/deck-ops.mjs template scaffold <id> <projectDir>
 node <skill>/scripts/deck-ops.mjs template apply <id> <deck.html>
+node <skill>/scripts/deck-ops.mjs template delete <id>
 node <skill>/scripts/confirm-ui.mjs <project_dir>              # --wait | --shutdown
 node <skill>/scripts/slide-editor.mjs <project_dir>/deck.html  # --shutdown
 node <skill>/scripts/bundle-offline.mjs <project_dir>/deck.html <project_dir>/exports/<name>.offline.html [--no-inline-images] [--embed-font [file-or-url]]
@@ -147,6 +153,7 @@ node <skill>/scripts/narrate-deck.mjs <deck.html> --voice ko-KR-SunHiNeural [--v
 ## Reference Map
 
 - `references/workflows-parity.md` — Routing, Multi-Source Intake, Topic Research, Beautify PPTX, Image-to-Deck, Templates, Edit Existing Deck.
+- `references/template-learning.md` — Offline corporate template learning from `.pptx` or slide images (`learn-template.mjs`), multi-company separation, scaffolding, and security rules.
 - `references/design-system.md` — All 8 Canvas Formats (+ custom `WxH`), 5 Communication Modes, All 18 Visual Styles, `:root` Tokens, Typography.
 - `references/html-craft-and-interactions.md` — Editorial layout craft, boundary ladder, decomposable inline SVG, non-overlapping interactive widgets, Pro Presenter.
 - `references/media-motion-video.md` — Hybrid/Full-AI images (20 styles), per-slide transitions & object animations, TTS narration/SRT, MP4 video, KaTeX math, chart verification.
